@@ -158,6 +158,7 @@
     .version-save-form label { display: block; margin-bottom: 7px; color: #555a52; font-size: 11px; font-weight: 700; }
     .version-save-row { display: flex; gap: 8px; }
     .version-name-input { min-width: 0; flex: 1; height: 38px; padding: 0 11px; border: 1px solid #deded6; border-radius: 5px; color: var(--ink); background: white; font-size: 12px; outline: none; }
+    .version-save-form textarea.version-name-input { height: auto; min-height: 78px; padding: 9px 11px; resize: vertical; font-family: inherit; line-height: 1.45; }
     .version-name-input:focus { border-color: #9eae9d; box-shadow: 0 0 0 3px #526b5714; }
     .version-parent-note { margin: 8px 0 0; color: #85877f; font-size: 10px; line-height: 1.45; }
     .version-history-head { margin: 22px 0 9px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -222,8 +223,9 @@
           <p class="subhead">Bring your people together, one table at a time.</p>
         </div>
         <div class="header-actions">
-          <button class="btn" id="versions-btn" type="button">Versions <span id="version-count">0</span></button>
-          <button class="btn primary" id="save-version-open" type="button">Save version</button>
+          <button class="btn" id="import-json-open" type="button">Import JSON</button>
+          <button class="btn primary" id="export-json-open" type="button">Export JSON</button>
+          <input class="sr-only" id="plan-json-file" type="file" accept=".json,application/json" tabindex="-1">
           <button class="btn" id="reset-btn" type="button">Reset seats</button>
           <button class="btn primary" id="print-btn" type="button">Print plan</button>
         </div>
@@ -293,22 +295,24 @@
       <section class="version-dialog" role="dialog" aria-modal="true" aria-labelledby="version-dialog-title" aria-describedby="version-dialog-description">
         <header class="version-dialog-head">
           <div>
-            <h2 id="version-dialog-title">Plan versions</h2>
-          <p id="version-dialog-description">Save immutable snapshots and branch from any saved plan. History stays in this browser.</p>
+            <h2 id="version-dialog-title">Export seating plan</h2>
+          <p id="version-dialog-description">Download your guest list and seating as a portable JSON file with its commit history.</p>
           </div>
-          <button class="modal-close" id="version-modal-close" type="button" aria-label="Close version control">×</button>
+          <button class="modal-close" id="version-modal-close" type="button" aria-label="Close export dialog">×</button>
         </header>
         <div class="version-dialog-body">
           <form class="version-save-form" id="version-save-form">
-            <label for="version-name">Name this version</label>
-            <div class="version-save-row">
-              <input class="version-name-input" id="version-name" name="versionName" type="text" maxlength="80" placeholder="For example: First seating draft" required>
-              <button class="btn primary" type="submit">Save snapshot</button>
+            <label for="version-name">Version name</label>
+            <input class="version-name-input" id="version-name" name="versionName" type="text" maxlength="80" placeholder="For example: First seating draft" required>
+            <label for="version-comment" style="margin-top:13px">Comment <span style="font-weight:400">(optional)</span></label>
+            <textarea class="version-name-input" id="version-comment" name="versionComment" rows="3" maxlength="500" placeholder="What changed in this version?"></textarea>
+            <p class="version-parent-note" id="version-parent-note">The export timestamp is recorded automatically. This will start a new history.</p>
+            <div class="version-history-head"><h3>Previous versions in this file</h3><span id="version-history-count">0 versions</span></div>
+            <div class="version-list" id="version-list"></div>
+            <div class="version-save-row" style="justify-content:flex-end;margin-top:15px">
+              <button class="btn primary" type="submit">Download JSON</button>
             </div>
-            <p class="version-parent-note" id="version-parent-note">This will be a root version with no parent.</p>
           </form>
-          <div class="version-history-head"><h3>Saved versions</h3><span id="version-history-count">0 snapshots</span></div>
-          <div class="version-list" id="version-list"></div>
         </div>
       </section>
     </div>
@@ -316,7 +320,7 @@
   <script>
     (() => {
       const STORAGE_KEY = 'gather-wedding-seating-v1';
-      const VERSION_STORAGE_KEY = 'gather-wedding-seating-versions-v1';
+      const LEGACY_VERSION_STORAGE_KEY = 'gather-wedding-seating-versions-v1';
       const PALETTE = ['#afc4a0', '#e9b18c', '#b5a6d5', '#e6a0a0', '#8ec2bd', '#e2c56f', '#c69ab3', '#9cb5d2', '#c5cb8e', '#e29b7b', '#a4cda8', '#e6a7c5', '#aabbe3', '#d9b46e', '#91c6dc', '#c3a1d7', '#d6a88b', '#9bcbbb', '#d5a9c8', '#b9cfa0', '#f0c1a1', '#a2bdce', '#e2a1a1', '#b1c4e4', '#d7c398', '#9dc7ba', '#d7b8de', '#d7a6ab', '#b9d39a', '#e0b48f', '#a9c9c8'];
       const DEFAULT_TABLES = [
         ...'ABCDEFG'.split('').map(code => ({ code, capacity: 16, orientation: 'vertical', zone: 'top' })),
@@ -344,16 +348,16 @@
       const els = {
         groupList: $('#group-list'), groupSearch: $('#group-search'), guestInput: $('#guest-input'), guestTotal: $('#guest-total'), occupancy: $('#occupancy'),
         legend: $('#legend'), status: $('#import-status'), toast: $('#toast'), saveLabel: $('#save-label'), importBox: $('#import-box'),
-        versionModal: $('#version-modal'), versionList: $('#version-list'), versionCount: $('#version-count'), versionHistoryCount: $('#version-history-count'),
-        versionParentNote: $('#version-parent-note'), versionName: $('#version-name'), versionSaveForm: $('#version-save-form'), tooltip: $('#seat-tooltip'),
+        versionModal: $('#version-modal'), versionList: $('#version-list'), versionHistoryCount: $('#version-history-count'),
+        versionParentNote: $('#version-parent-note'), versionName: $('#version-name'), versionComment: $('#version-comment'), versionSaveForm: $('#version-save-form'),
+        jsonFile: $('#plan-json-file'), tooltip: $('#seat-tooltip'),
         seatPicker: $('#seat-picker'), seatPickerHeading: $('#seat-picker-heading'), seatPickerContext: $('#seat-picker-context'),
         seatPickerSearch: $('#seat-picker-search'), seatPickerOptions: $('#seat-picker-options')
       };
       let guests = [];
       let selectedAffiliation = null;
       let activeSeat = null;
-      let versions = [];
-      let activeVersionId = null;
+      let versionHistory = [];
       let lastVersionTrigger = null;
       let tooltipTarget = null;
       let tooltipTimer;
@@ -429,7 +433,7 @@
       }
       function save() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ guests, tables: TABLES, activeVersionId }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ guests, tables: TABLES, versionHistory }));
           els.saveLabel.textContent = 'Changes save automatically';
         } catch (_) {
           els.saveLabel.textContent = 'Changes stay in this browser tab';
@@ -441,35 +445,40 @@
           if (stored && Array.isArray(stored.guests)) {
             TABLES = normalizeTableLayout(stored.tables);
             guests = stored.guests.filter(item => item && item.name && item.affiliation).map(item => ({ id: item.id || makeId(), name: String(item.name), affiliation: String(item.affiliation), table: TABLES.some(table => table.code === item.table) ? item.table : null }));
-            activeVersionId = versions.some(version => version.id === stored.activeVersionId) ? stored.activeVersionId : null;
+            versionHistory = sanitizeVersionHistory(stored.versionHistory);
+            if (!versionHistory.length && stored.activeVersionId) versionHistory = migrateLegacyHistory(stored.activeVersionId);
             return true;
           }
         } catch (_) {}
         return false;
       }
-      function loadVersionHistory() {
-        try {
-          const stored = JSON.parse(localStorage.getItem(VERSION_STORAGE_KEY));
-          if (!Array.isArray(stored)) return;
-          versions = stored.filter(version => version && version.id && String(version.name || '').trim() && Array.isArray(version.guests)).map(version => {
-            const tables = normalizeTableLayout(version.tables);
-            return {
-              id: String(version.id),
-              name: String(version.name).trim(),
-              createdAt: version.createdAt || new Date().toISOString(),
-              parentId: version.parentId ? String(version.parentId) : null,
-              guests: version.guests.filter(guest => guest && guest.name && guest.affiliation).map(guest => ({
-                id: guest.id || makeId(), name: String(guest.name), affiliation: String(guest.affiliation),
-                table: tables.some(table => table.code === guest.table) ? guest.table : null
-              })),
-              tables
-            };
-          });
-        } catch (_) { versions = []; }
+      function sanitizeVersionHistory(entries) {
+        if (!Array.isArray(entries)) return [];
+        return entries.filter(entry => entry && String(entry.versionName || entry.name || '').trim()).map(entry => {
+          const date = new Date(entry.timestamp || entry.createdAt || Date.now());
+          return {
+            versionId: String(entry.versionId || entry.id || makeId()),
+            versionName: String(entry.versionName || entry.name).trim().slice(0, 80),
+            versionComment: String(entry.versionComment || entry.comment || '').trim().slice(0, 500),
+            timestamp: Number.isNaN(date.getTime()) ? new Date().toISOString() : date.toISOString()
+          };
+        });
       }
-      function persistVersionHistory() {
-        try { localStorage.setItem(VERSION_STORAGE_KEY, JSON.stringify(versions)); return true; }
-        catch (_) { return false; }
+      function migrateLegacyHistory(activeVersionId) {
+        try {
+          const stored = JSON.parse(localStorage.getItem(LEGACY_VERSION_STORAGE_KEY));
+          if (!Array.isArray(stored)) return [];
+          const byId = new Map(stored.filter(item => item?.id).map(item => [String(item.id), item]));
+          const lineage = [], visited = new Set();
+          let currentId = String(activeVersionId);
+          while (byId.has(currentId) && !visited.has(currentId)) {
+            visited.add(currentId);
+            const item = byId.get(currentId);
+            lineage.push({ versionId: String(item.id), versionName: String(item.name || '').trim(), versionComment: '', timestamp: item.createdAt || new Date().toISOString() });
+            currentId = item.parentId ? String(item.parentId) : '';
+          }
+          return sanitizeVersionHistory(lineage.reverse());
+        } catch (_) { return []; }
       }
       function renderGroups() {
         const groups = getGroups();
@@ -756,28 +765,20 @@
         return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
       }
       function renderVersionControl() {
-        const activeVersion = versions.find(version => version.id === activeVersionId);
-        els.versionCount.textContent = String(versions.length);
-        els.versionHistoryCount.textContent = `${versions.length} ${versions.length === 1 ? 'snapshot' : 'snapshots'}`;
-        els.versionParentNote.textContent = activeVersion
-          ? `Next save will be a child of “${activeVersion.name}”. The save date is recorded automatically.`
-          : 'No version is loaded. The next save will be a root version with no parent.';
-        const newestFirst = [...versions].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-        els.versionList.innerHTML = newestFirst.length ? newestFirst.map(version => {
-          const parent = versions.find(item => item.id === version.parentId);
-          const parentLabel = parent ? `Parent: ${escapeHTML(parent.name)}` : 'Root version · no parent';
-          const currentTag = version.id === activeVersionId ? '<span class="version-entry-tag">Loaded base</span>' : '';
-          return `<article class="version-entry ${version.id === activeVersionId ? 'current' : ''}">
-            <div><div class="version-entry-name">${escapeHTML(version.name)}${currentTag}</div><div class="version-entry-meta">Saved ${escapeHTML(formatVersionDate(version.createdAt))}<br>${parentLabel}</div></div>
-            <button class="btn load-version-btn" type="button" data-version-id="${escapeHTML(version.id)}">Load</button>
-          </article>`;
-        }).join('') : '<div class="version-empty">No saved versions yet. Name the current plan above to create the first root version.</div>';
-        els.versionList.querySelectorAll('.load-version-btn').forEach(button => {
-          button.addEventListener('click', () => loadVersion(button.dataset.versionId));
-        });
+        const parent = versionHistory[versionHistory.length - 1];
+        els.versionHistoryCount.textContent = `${versionHistory.length} ${versionHistory.length === 1 ? 'version' : 'versions'}`;
+        els.versionParentNote.textContent = parent
+          ? `New export will follow “${parent.versionName}”. The current timestamp is added automatically.`
+          : 'The timestamp is added automatically. This export will start a new history.';
+        els.versionList.innerHTML = versionHistory.length ? [...versionHistory].reverse().map((version, index) => `
+          <article class="version-entry ${index === 0 ? 'current' : ''}">
+            <div><div class="version-entry-name">${escapeHTML(version.versionName)}</div>
+              <div class="version-entry-meta">${escapeHTML(formatVersionDate(version.timestamp))}${version.versionComment ? `<br>${escapeHTML(version.versionComment)}` : ''}</div>
+            </div>
+          </article>`).join('') : '<div class="version-empty">No previous versions are attached. This export will be the first commit.</div>';
       }
       function openVersionControl(trigger) {
-        lastVersionTrigger = trigger;
+        lastVersionTrigger = trigger || $('#export-json-open');
         renderVersionControl();
         els.versionModal.hidden = false;
         els.versionName.focus();
@@ -786,50 +787,79 @@
         els.versionModal.hidden = true;
         lastVersionTrigger?.focus();
       }
-      function saveVersion(name) {
+      function exportPlan(name, comment) {
         const cleanName = name.trim();
-        if (!cleanName) { showToast('Enter a version name before saving.'); els.versionName.focus(); return; }
-        const version = {
-          id: makeId(),
-          name: cleanName,
-          createdAt: new Date().toISOString(),
-          parentId: activeVersionId,
-          guests: cloneGuests(),
-          tables: cloneTables()
+        if (!cleanName) { showToast('Enter a version name before exporting.'); els.versionName.focus(); return; }
+        const metadata = {
+          versionId: makeId(),
+          versionName: cleanName,
+          versionComment: comment.trim(),
+          timestamp: new Date().toISOString(),
+          previousVersions: versionHistory.map(entry => ({ ...entry })),
+          parentVersion: versionHistory.length ? { ...versionHistory[versionHistory.length - 1] } : null
         };
-        versions = [...versions, version];
-        const previousActiveVersionId = activeVersionId;
-        activeVersionId = version.id;
-        if (!persistVersionHistory()) {
-          versions = versions.filter(item => item.id !== version.id);
-          activeVersionId = previousActiveVersionId;
-          showToast('Could not save this version in browser storage.');
-          return;
-        }
-        render();
+        const payload = { format: 'gather-seating-plan', schemaVersion: 1, metadata, guests: cloneGuests(), tables: cloneTables() };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const filenamePart = cleanName.toLocaleLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'seating-plan';
+        link.href = url;
+        link.download = `gather-${filenamePart}-${metadata.timestamp.slice(0, 10)}.json`;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        versionHistory = [...versionHistory, { versionId: metadata.versionId, versionName: metadata.versionName, versionComment: metadata.versionComment, timestamp: metadata.timestamp }];
+        save();
         renderVersionControl();
         els.versionName.value = '';
-        showToast(`Saved “${cleanName}”. Future saves will be its children.`);
+        els.versionComment.value = '';
+        showToast(`Exported “${cleanName}” with ${guests.length} guests and the seating plan.`);
       }
-      function loadVersion(versionId) {
-        const version = versions.find(item => item.id === versionId);
-        if (!version) return;
-        const confirmed = window.confirm(`Load “${version.name}” and replace the current working plan? Saved versions will remain unchanged.`);
-        if (!confirmed) return;
-        guests = cloneGuests(version.guests);
-        TABLES = cloneTables(version.tables);
-        activeVersionId = version.id;
-        els.guestInput.value = rowsToText(guests.map(guest => [guest.name, guest.affiliation]));
-        els.status.textContent = `Loaded “${version.name}”. New saves will be child versions.`;
-        els.status.style.color = 'var(--green-dark)';
+      async function importPlan(file) {
+        if (!file) return;
+        try {
+          const payload = JSON.parse(await file.text());
+          if (payload?.format !== 'gather-seating-plan' || payload?.schemaVersion !== 1 || !Array.isArray(payload.guests) || !payload.metadata || !String(payload.metadata.versionName || '').trim()) {
+            throw new Error('This file is not a supported Gather seating plan JSON export.');
+          }
+          if (!window.confirm(`Import “${String(payload.metadata.versionName).trim()}” and replace the current guest list and seating?`)) return;
+          const tables = normalizeTableLayout(payload.tables);
+          const validTableCodes = new Set(tables.map(table => table.code));
+          const seenIds = new Set();
+          const importedGuests = payload.guests.filter(item => item && String(item.name || '').trim() && String(item.affiliation || '').trim()).map(item => {
+            let id = String(item.id || makeId());
+            if (seenIds.has(id)) id = makeId();
+            seenIds.add(id);
+            return { id, name: String(item.name).trim(), affiliation: String(item.affiliation).trim(), table: validTableCodes.has(item.table) ? item.table : null };
+          });
+          const currentVersion = {
+            versionId: String(payload.metadata.versionId || makeId()),
+            versionName: String(payload.metadata.versionName).trim().slice(0, 80),
+            versionComment: String(payload.metadata.versionComment || '').trim().slice(0, 500),
+            timestamp: payload.metadata.timestamp || new Date().toISOString()
+          };
+          TABLES = tables;
+          guests = importedGuests;
+          versionHistory = [...sanitizeVersionHistory(payload.metadata.previousVersions), ...sanitizeVersionHistory([currentVersion])];
+          els.guestInput.value = rowsToText(guests.map(guest => [guest.name, guest.affiliation]));
+          els.status.textContent = `Imported ${guests.length} guests from “${currentVersion.versionName}”.`;
+          els.status.style.color = 'var(--green-dark)';
+          selectedAffiliation = null;
+        } catch (error) {
+          showToast(error instanceof SyntaxError ? 'Could not read that file as JSON.' : (error.message || 'Could not import that seating plan.'));
+          return;
+        } finally {
+          els.jsonFile.value = '';
+        }
         render();
-        closeVersionControl();
-        showToast(`Loaded “${version.name}”. Save changes as a new child version.`);
+        showToast(`Imported ${guests.length} guests and their seating. Export to create the next version.`);
       }
 
       $('#load-btn').addEventListener('click', updateGuestList);
-      $('#versions-btn').addEventListener('click', event => openVersionControl(event.currentTarget));
-      $('#save-version-open').addEventListener('click', event => openVersionControl(event.currentTarget));
+      $('#export-json-open').addEventListener('click', event => openVersionControl(event.currentTarget));
+      $('#import-json-open').addEventListener('click', () => els.jsonFile.click());
+      els.jsonFile.addEventListener('change', event => importPlan(event.currentTarget.files?.[0]));
       $('#version-modal-close').addEventListener('click', closeVersionControl);
       els.versionModal.addEventListener('click', event => { if (event.target === els.versionModal) closeVersionControl(); });
       $('#seat-picker-close').addEventListener('click', () => closeSeatPicker());
@@ -851,7 +881,7 @@
       }, true);
       els.versionSaveForm.addEventListener('submit', event => {
         event.preventDefault();
-        saveVersion(els.versionName.value);
+        exportPlan(els.versionName.value, els.versionComment.value);
       });
       installSeatTooltips();
       els.groupSearch.addEventListener('input', renderGroups);
@@ -872,7 +902,6 @@
         els.importBox.hidden = expanded;
       });
 
-      loadVersionHistory();
       if (loadSaved()) {
         els.guestInput.value = rowsToText(guests.map(guest => [guest.name, guest.affiliation]));
       } else {
@@ -880,7 +909,6 @@
         guests = sampleRows.map(([name, affiliation]) => ({ id: makeId(), name, affiliation, table: null }));
       }
       render();
-      renderVersionControl();
     })();
   </script>
 </body>
