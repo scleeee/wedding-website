@@ -92,7 +92,8 @@
     .lower-layout { display: grid; grid-template-columns: minmax(155px,1fr) 70px 70px minmax(155px,1fr); align-items: center; gap: clamp(12px,2vw,32px); margin: 1px 0 5px; }
     .table-stack { display: flex; flex-direction: column; align-items: center; gap: 12px; }
     .center-pair { display: flex; align-items: center; justify-content: center; gap: 20px; }
-    .table-unit { position: relative; flex: 0 0 auto; padding-top: 17px; border-radius: 7px; outline: 2px solid transparent; outline-offset: 4px; transition: outline-color .15s, background .15s; }
+    .table-unit { position: relative; flex: 0 0 auto; padding-top: 17px; border-radius: 7px; outline: 2px solid transparent; outline-offset: 4px; cursor: pointer; transition: outline-color .15s, background .15s; }
+    .table-unit:focus-visible { outline-color: #789171; }
     .table-unit.drop-ready { outline-color: #a4b59e; background: #526b5709; }
     .table-unit.just-filled { animation: fillflash .75s ease; }
     @keyframes fillflash { 0% { outline-color: #789171; } 100% { outline-color: transparent; } }
@@ -145,6 +146,43 @@
     .seat-picker-option:disabled { color: #a4a69f; cursor: default; }
     .seat-picker-option-hint { color: #8b8d85; font-size: 10px; font-weight: 500; }
     .seat-picker-empty { padding: 13px 10px; color: #85877f; font-size: 11px; line-height: 1.45; text-align: center; }
+    .table-editor-dialog { width: min(1120px, 100%); max-height: min(820px, calc(100vh - 40px)); overflow: hidden; display: flex; flex-direction: column; border: 1px solid #e7e5de; border-radius: 10px; background: var(--paper); box-shadow: 0 24px 70px #161b1540; }
+    .table-editor-head { padding: 17px 21px 14px; display: flex; justify-content: space-between; align-items: center; gap: 18px; border-bottom: 1px solid #eeede7; }
+    .table-editor-head h2 { margin: 0; color: #343a33; font: 400 23px/1.15 Georgia, serif; }
+    .table-editor-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .table-editor-count { color: #6f746b; font-size: 12px; white-space: nowrap; }
+    .table-editor-body { min-height: 0; overflow-y: auto; padding: 16px; display: grid; grid-template-columns: minmax(0,1.75fr) minmax(240px,.75fr); gap: 14px; }
+    .seat-editor-map-wrap { min-width: 0; overflow: auto; padding: 16px; border: 1px solid #e7e5de; border-radius: 7px; background-color: #fcfbf7; background-image: radial-gradient(#dddcd3 0.55px, transparent .55px); background-size: 11px 11px; }
+    .seat-editor-map { min-width: max-content; display: grid; gap: 9px; align-items: stretch; }
+    .seat-editor-map.vertical { min-width: 410px; }
+    .seat-editor-map.horizontal { min-width: 660px; }
+    .seat-editor-table-core { min-width: 100px; padding: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; border: 1px solid #d7c39d; border-radius: 4px; color: #514c40; background: linear-gradient(90deg,#e2d1ae,#d6bd8d 48%,#e6d5b2); text-align: center; }
+    .seat-editor-table-core strong { font: 700 18px/1 Georgia, serif; }
+    .seat-editor-table-core span { max-width: 220px; color: #625b4c; font-size: 10px; line-height: 1.35; }
+    .seat-editor-slot { min-width: 0; min-height: 55px; padding: 6px 8px; display: flex; flex-direction: column; justify-content: center; gap: 3px; border: 1px solid #d6d5cd; border-radius: 5px; color: #42473f; background: #fffefa; text-align: left; transition: border-color .12s, background .12s, transform .12s; }
+    .seat-editor-slot:hover, .seat-editor-slot.drag-over { border-color: #718b70; background: #f1f6ee; }
+    .seat-editor-slot.dragging, .seat-editor-person.dragging { opacity: .45; }
+    .seat-editor-slot.occupied { border-color: color-mix(in srgb, var(--seat-color) 75%, #6d7169); background: color-mix(in srgb, var(--seat-color) 24%, white); }
+    .seat-editor-position { color: #697166; font-size: 10px; font-weight: 750; letter-spacing: .25px; }
+    .seat-editor-guest-name { color: #30362f; font-size: 11px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+    .seat-editor-affiliation { color: #6f746b; font-size: 9px; line-height: 1.2; overflow-wrap: anywhere; }
+    .seat-editor-empty { color: #999b93; font-size: 10px; font-style: italic; }
+    .seat-editor-guests { min-width: 0; display: flex; flex-direction: column; border: 1px solid #e7e5de; border-radius: 7px; overflow: hidden; background: #fffefa; }
+    .seat-editor-guests-head { padding: 12px; border-bottom: 1px solid #eeede7; }
+    .seat-editor-guests-head h3 { margin: 0; color: #43483f; font-size: 12px; }
+    .seat-editor-guests-head p { margin: 4px 0 9px; color: #85877f; font-size: 10px; line-height: 1.4; }
+    .seat-editor-search { width: 100%; height: 35px; padding: 0 9px; border: 1px solid #deded6; border-radius: 5px; color: #41463f; background: white; font: inherit; font-size: 12px; outline: none; }
+    .seat-editor-search:focus { border-color: #9eae9d; box-shadow: 0 0 0 3px #526b5714; }
+    .seat-editor-person-list { min-height: 100px; max-height: 390px; overflow-y: auto; padding: 7px; display: grid; align-content: start; gap: 5px; }
+    .seat-editor-person { min-height: 40px; padding: 7px 9px; display: grid; grid-template-columns: 10px minmax(0,1fr); align-items: center; gap: 8px; border: 1px solid #eeede7; border-radius: 5px; background: white; cursor: grab; }
+    .seat-editor-person:active { cursor: grabbing; }
+    .seat-editor-person-dot { width: 9px; height: 9px; border: 1px solid #30342e66; border-radius: 2px; background: var(--group-color); }
+    .seat-editor-person-copy { min-width: 0; }
+    .seat-editor-person-name { display: block; color: #343a33; font-size: 11px; font-weight: 650; overflow-wrap: anywhere; }
+    .seat-editor-person-group { display: block; margin-top: 2px; color: #85877f; font-size: 9px; }
+    .seat-editor-unseat { min-height: 54px; margin: 0 9px 9px; padding: 10px; display: grid; place-items: center; border: 1px dashed #d9d6cb; border-radius: 5px; color: #777a70; background: #fbfaf6; font-size: 10px; text-align: center; }
+    .seat-editor-unseat.drag-over { border-color: #9a776b; color: #895f52; background: #fff6f2; }
+    .seat-editor-no-guests { padding: 15px 8px; color: #85877f; font-size: 10px; text-align: center; }
     .modal-backdrop { position: fixed; inset: 0; z-index: 20; padding: 20px; display: grid; place-items: center; background: rgba(28,31,27,.46); backdrop-filter: blur(3px); }
     .modal-backdrop[hidden] { display: none; }
     .version-dialog { width: min(680px, 100%); max-height: min(760px, calc(100vh - 40px)); overflow: hidden; display: flex; flex-direction: column; border: 1px solid #e7e5de; border-radius: 10px; background: var(--paper); box-shadow: 0 24px 70px #161b1540; }
@@ -197,6 +235,11 @@
       .top-tables { min-width: 500px; }
       .lower-layout { min-width: 500px; grid-template-columns: 165px 62px 62px 165px; gap: 12px; }
       .canvas-foot { align-items: flex-start; flex-direction: column; gap: 7px; }
+      .table-editor-backdrop { padding: 8px; }
+      .table-editor-head { align-items: flex-start; padding: 13px 14px; }
+      .table-editor-body { grid-template-columns: 1fr; padding: 10px; }
+      .seat-editor-map-wrap { padding: 10px; }
+      .seat-editor-person-list { max-height: 220px; }
     }
     @media print {
       body { background: white; }
@@ -254,7 +297,7 @@
             <input class="group-search" id="group-search" type="search" placeholder="Find an affiliation" autocomplete="off">
           </div>
           <div class="group-list" id="group-list" aria-label="Draggable groups"></div>
-          <div class="sidebar-foot">Drag a group onto any table. You can also select a group, then click a table.</div>
+          <div class="sidebar-foot">Drag a group onto any table, or click a table to arrange individual seats.</div>
         </aside>
         <section class="panel canvas-panel" aria-label="Seating layout">
           <div class="canvas-toolbar">
@@ -291,6 +334,33 @@
       <div class="seat-picker-search-wrap"><label class="sr-only" for="seat-picker-search">Search unseated group members</label><input class="seat-picker-search" id="seat-picker-search" type="search" placeholder="Search group members" autocomplete="off"></div>
       <div class="seat-picker-options" id="seat-picker-options"></div>
     </section>
+    <div class="modal-backdrop table-editor-backdrop" id="table-editor-modal" hidden>
+      <section class="table-editor-dialog" role="dialog" aria-modal="true" aria-labelledby="table-editor-title" aria-describedby="table-editor-description">
+        <header class="table-editor-head">
+          <div>
+            <h2 id="table-editor-title">Table seating</h2>
+            <p id="table-editor-description">Drag guests between numbered seats. Moving a seated guest swaps positions; placing an unseated guest returns the current occupant to the list.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span class="table-editor-count" id="table-editor-count"></span>
+            <button class="modal-close" id="table-editor-close" type="button" aria-label="Close table seating editor">×</button>
+          </div>
+        </header>
+        <div class="table-editor-body">
+          <div class="seat-editor-map-wrap"><div class="seat-editor-map" id="seat-editor-map" aria-label="Numbered physical seat positions"></div></div>
+          <aside class="seat-editor-guests" aria-label="Unseated guests">
+            <div class="seat-editor-guests-head">
+              <h3>Guests not at this table</h3>
+              <p>Drag a guest here to move them in. Occupied seats swap positions.</p>
+              <label class="sr-only" for="seat-editor-search">Search guests by name or affiliation</label>
+              <input class="seat-editor-search" id="seat-editor-search" type="search" placeholder="Search guests or groups" autocomplete="off">
+            </div>
+            <div class="seat-editor-person-list" id="seat-editor-person-list"></div>
+            <div class="seat-editor-unseat" id="seat-editor-unseat" aria-label="Drop a seated guest here to unseat them">Drop a seated guest here to return them to the unseated list</div>
+          </aside>
+        </div>
+      </section>
+    </div>
     <div class="modal-backdrop" id="version-modal" hidden>
       <section class="version-dialog" role="dialog" aria-modal="true" aria-labelledby="version-dialog-title" aria-describedby="version-dialog-description">
         <header class="version-dialog-head">
@@ -325,13 +395,13 @@
       const DEFAULT_TABLES = [
         ...'ABCDEFG'.split('').map(code => ({ code, capacity: 16, orientation: 'vertical', zone: 'top' })),
         { code: 'H', capacity: 24, orientation: 'horizontal', zone: 'left' },
-        { code: 'I', capacity: 17, orientation: 'horizontal', zone: 'left' },
-        { code: 'J', capacity: 17, orientation: 'horizontal', zone: 'left' },
+        { code: 'I', capacity: 17, orientation: 'horizontal', zone: 'left', endSeatSide: 'right' },
+        { code: 'J', capacity: 17, orientation: 'horizontal', zone: 'left', endSeatSide: 'right' },
         { code: 'X', capacity: 20, orientation: 'vertical', zone: 'centerX' },
         { code: 'Z', capacity: 20, orientation: 'vertical', zone: 'centerZ' },
         { code: 'K', capacity: 24, orientation: 'horizontal', zone: 'right' },
-        { code: 'L', capacity: 17, orientation: 'horizontal', zone: 'right' },
-        { code: 'M', capacity: 17, orientation: 'horizontal', zone: 'right' }
+        { code: 'L', capacity: 17, orientation: 'horizontal', zone: 'right', endSeatSide: 'left' },
+        { code: 'M', capacity: 17, orientation: 'horizontal', zone: 'right', endSeatSide: 'left' }
       ];
       let TABLES = DEFAULT_TABLES.map(table => ({ ...table }));
       const sampleRows = [
@@ -351,12 +421,16 @@
         versionModal: $('#version-modal'), versionList: $('#version-list'), versionHistoryCount: $('#version-history-count'),
         versionParentNote: $('#version-parent-note'), versionName: $('#version-name'), versionComment: $('#version-comment'), versionSaveForm: $('#version-save-form'),
         jsonFile: $('#plan-json-file'), tooltip: $('#seat-tooltip'),
+        tableEditorModal: $('#table-editor-modal'), tableEditorTitle: $('#table-editor-title'), tableEditorCount: $('#table-editor-count'),
+        seatEditorMap: $('#seat-editor-map'), seatEditorSearch: $('#seat-editor-search'), seatEditorPersonList: $('#seat-editor-person-list'), seatEditorUnseat: $('#seat-editor-unseat'),
         seatPicker: $('#seat-picker'), seatPickerHeading: $('#seat-picker-heading'), seatPickerContext: $('#seat-picker-context'),
         seatPickerSearch: $('#seat-picker-search'), seatPickerOptions: $('#seat-picker-options')
       };
       let guests = [];
       let selectedAffiliation = null;
       let activeSeat = null;
+      let activeTableEditorCode = null;
+      let tableEditorReturnFocus = null;
       let versionHistory = [];
       let lastVersionTrigger = null;
       let tooltipTarget = null;
@@ -373,7 +447,59 @@
         const expected = new Set(DEFAULT_TABLES.map(table => table.code));
         if (candidate.some(table => !table || !expected.has(table.code) || !Number.isInteger(Number(table.capacity)) || Number(table.capacity) < 1 || !['vertical', 'horizontal'].includes(table.orientation) || typeof table.zone !== 'string')) return cloneTables(DEFAULT_TABLES);
         if (new Set(candidate.map(table => table.code)).size !== expected.size) return cloneTables(DEFAULT_TABLES);
-        return candidate.map(table => ({ code: String(table.code), capacity: Number(table.capacity), orientation: table.orientation, zone: String(table.zone) }));
+        return candidate.map(table => ({
+          code: String(table.code), capacity: Number(table.capacity), orientation: table.orientation, zone: String(table.zone),
+          endSeatSide: DEFAULT_TABLES.find(item => item.code === table.code)?.endSeatSide || null
+        }));
+      }
+      function normalizeGuestSeats(source, tables = TABLES) {
+        const tableByCode = new Map(tables.map(table => [table.code, table]));
+        const normalized = source.map(guest => {
+          const table = tableByCode.get(guest.table);
+          const rawSeatIndex = guest.seatIndex;
+          const seatIndex = rawSeatIndex === null || rawSeatIndex === undefined || rawSeatIndex === '' ? null : Number(rawSeatIndex);
+          return { ...guest, table: table ? table.code : null, seatIndex: table && Number.isInteger(seatIndex) && seatIndex >= 0 && seatIndex < table.capacity ? seatIndex : null };
+        });
+        for (const table of tables) {
+          const seated = normalized.filter(guest => guest.table === table.code);
+          const used = new Set();
+          const toPlace = [];
+          seated.sort((a, b) => (a.seatIndex ?? Number.MAX_SAFE_INTEGER) - (b.seatIndex ?? Number.MAX_SAFE_INTEGER) ||
+            a.affiliation.localeCompare(b.affiliation, undefined, { sensitivity: 'base' }) || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+          for (const guest of seated) {
+            if (guest.seatIndex !== null && !used.has(guest.seatIndex)) used.add(guest.seatIndex);
+            else { guest.seatIndex = null; toPlace.push(guest); }
+          }
+          for (const guest of toPlace) {
+            let assigned = false;
+            for (let index = 0; index < table.capacity; index++) {
+              if (!used.has(index)) { guest.seatIndex = index; used.add(index); assigned = true; break; }
+            }
+            if (!assigned) guest.table = null;
+          }
+        }
+        return normalized;
+      }
+      function seatPosition(table, index) {
+        const seatNumber = index + 1;
+        if (table.orientation === 'vertical') {
+          const half = Math.ceil(table.capacity / 2);
+          return { id: `${table.code}${seatNumber}`, column: index < half ? 1 : 3, row: index < half ? index + 1 : index - half + 1 };
+        }
+        if (table.capacity % 2 === 1 && table.endSeatSide) {
+          const half = Math.floor(table.capacity / 2);
+          if (index === table.capacity - 1) return { id: `${table.code}${seatNumber}`, column: table.endSeatSide === 'right' ? half + 1 : 1, row: 2 };
+          if (table.endSeatSide === 'right') {
+            return index < half
+              ? { id: `${table.code}${seatNumber}`, column: index + 1, row: 1 }
+              : { id: `${table.code}${seatNumber}`, column: index - half + 1, row: 3 };
+          }
+          return index < half
+            ? { id: `${table.code}${seatNumber}`, column: index + 2, row: 1 }
+            : { id: `${table.code}${seatNumber}`, column: index - half + 2, row: 3 };
+        }
+        const topCount = Math.ceil(table.capacity / 2);
+        return { id: `${table.code}${seatNumber}`, column: index < topCount ? index + 1 : index - topCount + 1, row: index < topCount ? 1 : 3 };
       }
       function escapeHTML(value) {
         return String(value).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
@@ -410,7 +536,7 @@
           const name = (fields[nameColumn] || '').replace(/^\s*\(?\s*\d+\s*/, '').replace(/\s*\)?\s*$/, '').trim();
           const affiliation = (fields[affiliationColumn] || '').trim();
           if (!name || !affiliation) continue;
-          rows.push({ id: makeId(), name, affiliation, table: null });
+          rows.push({ id: makeId(), name, affiliation, table: null, seatIndex: null });
         }
         if (!rows.length) return { rows: [], error: 'Couldn’t find guest names and affiliations. Try: 1, John Doe, College' };
         return { rows, error: '' };
@@ -427,9 +553,8 @@
       }
       function tableOccupants(code) {
         return guests.filter(guest => guest.table === code).sort((a, b) =>
-          a.affiliation.localeCompare(b.affiliation, undefined, { sensitivity: 'base' }) ||
-          a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
-        );
+          (a.seatIndex ?? Number.MAX_SAFE_INTEGER) - (b.seatIndex ?? Number.MAX_SAFE_INTEGER) ||
+          a.affiliation.localeCompare(b.affiliation, undefined, { sensitivity: 'base' }) || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
       }
       function save() {
         try {
@@ -444,7 +569,7 @@
           const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
           if (stored && Array.isArray(stored.guests)) {
             TABLES = normalizeTableLayout(stored.tables);
-            guests = stored.guests.filter(item => item && item.name && item.affiliation).map(item => ({ id: item.id || makeId(), name: String(item.name), affiliation: String(item.affiliation), table: TABLES.some(table => table.code === item.table) ? item.table : null }));
+            guests = normalizeGuestSeats(stored.guests.filter(item => item && item.name && item.affiliation).map(item => ({ id: item.id || makeId(), name: String(item.name), affiliation: String(item.affiliation), table: TABLES.some(table => table.code === item.table) ? item.table : null, seatIndex: item.seatIndex ?? null })));
             versionHistory = sanitizeVersionHistory(stored.versionHistory);
             if (!versionHistory.length && stored.activeVersionId) versionHistory = migrateLegacyHistory(stored.activeVersionId);
             return true;
@@ -487,7 +612,7 @@
         const visibleGroups = query ? groups.filter(group => group.name.toLocaleLowerCase().includes(query)) : groups;
         els.guestTotal.textContent = `${total} ${total === 1 ? 'guest' : 'guests'}`;
         els.groupList.innerHTML = visibleGroups.length ? visibleGroups.map(group => `
-          <button class="group-card ${group.remaining === 0 ? 'all-seated' : ''} ${selectedAffiliation === group.name ? 'selected' : ''}" type="button" draggable="${group.remaining > 0}" data-affiliation="${escapeHTML(group.name)}" aria-label="${escapeHTML(group.name)}, ${group.remaining} unseated of ${group.total} guests. Drag onto a table or select and click a table." style="--group-color:${group.color}">
+          <button class="group-card ${group.remaining === 0 ? 'all-seated' : ''} ${selectedAffiliation === group.name ? 'selected' : ''}" type="button" draggable="${group.remaining > 0}" data-affiliation="${escapeHTML(group.name)}" aria-label="${escapeHTML(group.name)}, ${group.remaining} unseated of ${group.total} guests. Drag onto a table to seat this group." style="--group-color:${group.color}">
             <span class="group-dot" aria-hidden="true"></span>
             <span class="group-copy"><span class="group-name">${escapeHTML(group.name)}</span><span class="group-counts ${group.remaining === 0 ? 'complete' : ''}">${group.remaining === 0 ? `${group.seated} guests seated · All seated` : `${group.seated} seated · ${group.remaining} to place`}</span></span>
             <span class="group-count" aria-hidden="true">${group.remaining === 0 ? '✓' : group.remaining}</span>
@@ -510,30 +635,28 @@
       }
       function seatMarkup(table, guest, index, groupStyles) {
         const group = guest ? groupStyles.get(guest.affiliation) : null;
-        const tooltipText = guest ? `${guest.name} - ${guest.affiliation}` : `Empty seat at table ${table.code}`;
-        const seat = `<button class="seat ${guest ? 'occupied' : ''}" type="button" ${guest ? `style="--seat-color:${group.color}" aria-label="${escapeHTML(guest.name)} - ${escapeHTML(guest.affiliation)} at table ${table.code}"` : `aria-label="Empty seat at table ${table.code}"`} data-tooltip="${escapeHTML(tooltipText)}" data-seat-table="${table.code}" data-seat-guest="${guest?.id || ''}"></button>`;
-        if (table.orientation === 'vertical') {
-          const side = index % 2 === 0 ? 1 : 3;
-          const row = Math.floor(index / 2) + 1;
-          return `<span style="grid-column:${side};grid-row:${row};display:grid;place-items:center">${seat}</span>`;
-        }
-        const topCount = Math.ceil(table.capacity / 2);
-        const side = index < topCount ? 1 : 3;
-        const col = index < topCount ? index + 1 : index - topCount + 1;
-        return `<span style="grid-column:${col};grid-row:${side};display:grid;place-items:center">${seat}</span>`;
+        const position = seatPosition(table, index);
+        const tooltipText = guest ? `${position.id} · ${guest.name} - ${guest.affiliation}` : `Empty seat ${position.id}`;
+        const label = guest ? `${position.id}: ${guest.name} - ${guest.affiliation}` : `Empty seat ${position.id}`;
+        const seat = `<button class="seat ${guest ? 'occupied' : ''}" type="button" ${guest ? `style="--seat-color:${group?.color || '#afc4a0'}"` : ''} aria-label="${escapeHTML(label)}" data-tooltip="${escapeHTML(tooltipText)}" data-seat-table="${table.code}" data-seat-index="${index}" data-seat-guest="${guest?.id || ''}"></button>`;
+        return `<span style="grid-column:${position.column};grid-row:${position.row};display:grid;place-items:center">${seat}</span>`;
       }
       function renderTable(table, groupStyles) {
         const occupants = tableOccupants(table.code);
-        const allSeats = Array.from({ length: table.capacity }, (_, index) => seatMarkup(table, occupants[index] || null, index, groupStyles)).join('');
+        const guestBySeat = new Map(occupants.filter(guest => Number.isInteger(guest.seatIndex)).map(guest => [guest.seatIndex, guest]));
+        const allSeats = Array.from({ length: table.capacity }, (_, index) => seatMarkup(table, guestBySeat.get(index) || null, index, groupStyles)).join('');
         const groupCounts = new Map();
         occupants.forEach(guest => groupCounts.set(guest.affiliation, (groupCounts.get(guest.affiliation) || 0) + 1));
         const rankedGroups = [...groupCounts.entries()].map(([name, count]) => ({ name, count, ...groupStyles.get(name) })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
         const groupLabels = rankedGroups.map(group => `<span class="table-group-label" role="listitem" data-tooltip="${escapeHTML(`${group.name} (${group.count})`)}" style="--group-color:${group.color}" aria-label="${escapeHTML(`${group.name} (${group.count})`)}">${escapeHTML(group.name)} (${group.count})</span>`).join('');
-        const tableBody = `<div class="table-body"><div class="table-groups" role="list" aria-label="Groups in table ${table.code}, sorted by descending number of guests">${groupLabels}</div></div>`;
+        let tableBodyPlacement = '';
+        if (table.orientation === 'horizontal' && table.capacity % 2 === 1 && table.endSeatSide === 'right') tableBodyPlacement = 'grid-column:1/-2;grid-row:2';
+        if (table.orientation === 'horizontal' && table.capacity % 2 === 1 && table.endSeatSide === 'left') tableBodyPlacement = 'grid-column:2/-1;grid-row:2';
+        const tableBody = `<div class="table-body" ${tableBodyPlacement ? `style="${tableBodyPlacement}"` : ''}><div class="table-groups" role="list" aria-label="Groups in table ${table.code}, sorted by descending number of guests">${groupLabels}</div></div>`;
         const columns = table.orientation === 'horizontal' ? `repeat(${Math.ceil(table.capacity / 2)},1fr)` : '14px 1fr 14px';
         const rows = table.orientation === 'vertical' ? `repeat(${table.capacity / 2},1fr)` : '13px 1fr 13px';
         const resetControl = occupants.length ? `<button class="table-reset" type="button" data-reset-table="${table.code}" title="Clear table ${table.code}" aria-label="Clear all guests from table ${table.code}">×</button>` : '';
-        return `<div class="table-unit ${table.orientation}" data-table="${table.code}" role="group" aria-label="Table ${table.code}, ${occupants.length} of ${table.capacity} seats occupied">
+        return `<div class="table-unit ${table.orientation}" data-table="${table.code}" role="group" tabindex="0" aria-haspopup="dialog" aria-label="Table ${table.code}, ${occupants.length} of ${table.capacity} seats occupied. Click to arrange guests by seat position.">
           <span class="table-name">${table.code}</span>
           ${resetControl}
           <div class="table-layout" style="grid-template-columns:${columns};grid-template-rows:${rows}">${tableBody}${allSeats}<span class="table-capacity">${occupants.length}/${table.capacity}</span></div>
@@ -563,9 +686,134 @@
           unit.addEventListener('click', event => {
             const seat = event.target.closest('[data-seat-guest]');
             if (seat) { openSeatPicker(seat); event.stopPropagation(); return; }
-            if (selectedAffiliation) assignGroup(selectedAffiliation, unit.dataset.table);
+            if (event.target.closest('.table-reset')) return;
+            openTableEditor(unit.dataset.table, unit);
+          });
+          unit.addEventListener('keydown', event => {
+            if (event.target !== unit || !['Enter', ' '].includes(event.key)) return;
+            event.preventDefault();
+            openTableEditor(unit.dataset.table, unit);
           });
         });
+      }
+      function renderTableEditor() {
+        if (!activeTableEditorCode) return;
+        const table = TABLES.find(item => item.code === activeTableEditorCode);
+        if (!table) { closeTableEditor(false); return; }
+        const occupants = tableOccupants(table.code);
+        const guestBySeat = new Map(occupants.filter(guest => Number.isInteger(guest.seatIndex)).map(guest => [guest.seatIndex, guest]));
+        const groupStyles = new Map(getGroups().map(group => [group.name, group]));
+        const map = els.seatEditorMap;
+        map.className = `seat-editor-map ${table.orientation}`;
+        if (table.orientation === 'vertical') {
+          const half = Math.ceil(table.capacity / 2);
+          map.style.gridTemplateColumns = 'minmax(105px,1fr) minmax(125px,190px) minmax(105px,1fr)';
+          map.style.gridTemplateRows = `repeat(${half}, minmax(56px, auto))`;
+        } else {
+          const topCount = Math.ceil(table.capacity / 2);
+          map.style.gridTemplateColumns = `repeat(${topCount}, minmax(52px, 1fr))`;
+          map.style.gridTemplateRows = 'minmax(58px, auto) 88px minmax(58px, auto)';
+        }
+        const corePosition = table.orientation === 'vertical' ? 'grid-column:2;grid-row:1/-1' :
+          table.endSeatSide === 'right' ? 'grid-column:1/-2;grid-row:2' :
+          table.endSeatSide === 'left' ? 'grid-column:2/-1;grid-row:2' : 'grid-column:1/-1;grid-row:2';
+        const slots = Array.from({ length: table.capacity }, (_, index) => {
+          const position = seatPosition(table, index);
+          const guest = guestBySeat.get(index);
+          const color = guest ? groupStyles.get(guest.affiliation)?.color || '#afc4a0' : '';
+          return `<button class="seat-editor-slot ${guest ? 'occupied' : ''}" type="button" draggable="${guest ? 'true' : 'false'}" data-editor-seat="${index}" data-editor-guest="${guest?.id || ''}" style="grid-column:${position.column};grid-row:${position.row};${color ? `--seat-color:${color}` : ''}" aria-label="${escapeHTML(guest ? `${position.id}, ${guest.name}, ${guest.affiliation}. Drag to move.` : `${position.id}, empty seat. Drop a guest here.`)}">
+            <span class="seat-editor-position">${position.id}</span>
+            ${guest ? `<span class="seat-editor-guest-name">${escapeHTML(guest.name)}</span><span class="seat-editor-affiliation">${escapeHTML(guest.affiliation)}</span>` : '<span class="seat-editor-empty">Drop guest</span>'}
+          </button>`;
+        }).join('');
+        const positionNote = table.endSeatSide ? `Seat ${table.capacity} is at the ${table.endSeatSide} end.` : 'Seat numbers follow the physical positions around this table.';
+        map.innerHTML = `<div class="seat-editor-table-core" style="${corePosition}"><strong>Table ${table.code}</strong><span>${occupants.length} of ${table.capacity} seats assigned</span><span>${positionNote}</span></div>${slots}`;
+        els.tableEditorTitle.textContent = `Arrange table ${table.code}`;
+        els.tableEditorCount.textContent = `${occupants.length} / ${table.capacity} seated`;
+        const query = els.seatEditorSearch.value.trim().toLocaleLowerCase();
+        const moveable = guests.filter(guest => guest.table !== table.code && (!query || guest.name.toLocaleLowerCase().includes(query) || guest.affiliation.toLocaleLowerCase().includes(query)))
+          .sort((a, b) => Number(Boolean(a.table)) - Number(Boolean(b.table)) || String(a.table || '').localeCompare(String(b.table || '')) ||
+            (a.seatIndex ?? -1) - (b.seatIndex ?? -1) || a.affiliation.localeCompare(b.affiliation, undefined, { sensitivity: 'base' }) || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+        els.seatEditorPersonList.innerHTML = moveable.length ? moveable.map(guest => {
+          const color = groupStyles.get(guest.affiliation)?.color || '#afc4a0';
+          const location = guest.table ? `Table ${guest.table}, seat ${seatPosition(TABLES.find(item => item.code === guest.table), guest.seatIndex).id}` : 'Unseated';
+          return `<div class="seat-editor-person" draggable="true" data-editor-person="${escapeHTML(guest.id)}" style="--group-color:${color}" aria-label="Drag ${escapeHTML(guest.name)} from ${escapeHTML(guest.affiliation)}, ${escapeHTML(location)}, to a seat"><span class="seat-editor-person-dot" aria-hidden="true"></span><span class="seat-editor-person-copy"><span class="seat-editor-person-name">${escapeHTML(guest.name)}</span><span class="seat-editor-person-group">${escapeHTML(guest.affiliation)} · ${escapeHTML(location)}</span></span></div>`;
+        }).join('') : `<div class="seat-editor-no-guests">${query ? 'No guests match this search.' : 'All guests are already at this table.'}</div>`;
+        map.querySelectorAll('[data-editor-seat]').forEach(slot => {
+          slot.addEventListener('dragstart', event => {
+            const guestId = slot.dataset.editorGuest;
+            if (!guestId) { event.preventDefault(); return; }
+            event.dataTransfer.setData('text/plain', guestId);
+            event.dataTransfer.effectAllowed = 'move';
+            slot.classList.add('dragging');
+          });
+          slot.addEventListener('dragend', () => slot.classList.remove('dragging'));
+          slot.addEventListener('dragover', event => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; slot.classList.add('drag-over'); });
+          slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+          slot.addEventListener('drop', event => {
+            event.preventDefault();
+            slot.classList.remove('drag-over');
+            moveGuestToEditorSeat(event.dataTransfer.getData('text/plain'), table.code, Number(slot.dataset.editorSeat));
+          });
+        });
+        els.seatEditorPersonList.querySelectorAll('[data-editor-person]').forEach(person => {
+          person.addEventListener('dragstart', event => {
+            event.dataTransfer.setData('text/plain', person.dataset.editorPerson);
+            event.dataTransfer.effectAllowed = 'move';
+            person.classList.add('dragging');
+          });
+          person.addEventListener('dragend', () => person.classList.remove('dragging'));
+        });
+      }
+      function openTableEditor(tableCode, trigger) {
+        if (!TABLES.some(table => table.code === tableCode)) return;
+        activeTableEditorCode = tableCode;
+        tableEditorReturnFocus = trigger || document.querySelector(`.table-unit[data-table="${tableCode}"]`);
+        els.seatEditorSearch.value = '';
+        els.tableEditorModal.hidden = false;
+        renderTableEditor();
+        els.seatEditorSearch.focus();
+      }
+      function closeTableEditor(restoreFocus = true) {
+        const tableCode = activeTableEditorCode;
+        els.tableEditorModal.hidden = true;
+        activeTableEditorCode = null;
+        if (restoreFocus) {
+          const focusTarget = tableEditorReturnFocus?.isConnected ? tableEditorReturnFocus : document.querySelector(`.table-unit[data-table="${tableCode}"]`);
+          focusTarget?.focus();
+        }
+        tableEditorReturnFocus = null;
+      }
+      function moveGuestToEditorSeat(guestId, tableCode, seatIndex) {
+        const guest = guests.find(item => item.id === guestId);
+        const table = TABLES.find(item => item.code === tableCode);
+        if (!guest || !table || !Number.isInteger(seatIndex) || seatIndex < 0 || seatIndex >= table.capacity) return;
+        const target = guests.find(item => item.table === tableCode && item.seatIndex === seatIndex);
+        if (target?.id === guest.id || (guest.table === tableCode && guest.seatIndex === seatIndex)) return;
+        if (guest.table) {
+          guests = guests.map(item => {
+            if (item.id === guest.id) return { ...item, table: tableCode, seatIndex };
+            if (target && item.id === target.id) return { ...item, table: guest.table, seatIndex: guest.seatIndex };
+            return item;
+          });
+          showToast(target ? `Swapped ${guest.name} and ${target.name}.` : `Moved ${guest.name} to ${seatPosition(table, seatIndex).id}.`);
+        } else {
+          guests = guests.map(item => {
+            if (item.id === guest.id) return { ...item, table: tableCode, seatIndex };
+            if (target && item.id === target.id) return { ...item, table: null, seatIndex: null };
+            return item;
+          });
+          showToast(target ? `${guest.name} took ${seatPosition(table, seatIndex).id}; ${target.name} returned to the unseated list.` : `Seated ${guest.name} at ${seatPosition(table, seatIndex).id}.`);
+        }
+        selectedAffiliation = null;
+        render();
+      }
+      function unseatEditorGuest(guestId) {
+        const guest = guests.find(item => item.id === guestId);
+        if (!guest?.table) return;
+        guests = guests.map(item => item.id === guestId ? { ...item, table: null, seatIndex: null } : item);
+        render();
+        showToast(`${guest.name} returned to the unseated list.`);
       }
       function positionSeatPicker(anchor) {
         const rect = anchor.getBoundingClientRect();
@@ -608,7 +856,7 @@
         const guestId = seatButton.dataset.seatGuest || null;
         const currentGuest = guestId ? guests.find(guest => guest.id === guestId) : null;
         const groupName = selectedAffiliation || currentGuest?.affiliation || null;
-        activeSeat = { tableCode: seatButton.dataset.seatTable, guestId, groupName, returnButton: seatButton };
+        activeSeat = { tableCode: seatButton.dataset.seatTable, seatIndex: Number(seatButton.dataset.seatIndex), guestId, groupName, returnButton: seatButton };
         els.seatPickerHeading.textContent = `Seat at table ${activeSeat.tableCode}`;
         els.seatPickerContext.textContent = groupName ? `Choose an unseated member from ${groupName}.` : 'Select an affiliation group to choose a member.';
         els.seatPickerSearch.value = '';
@@ -633,7 +881,7 @@
         const { tableCode, guestId } = activeSeat;
         const guest = guests.find(item => item.id === guestId);
         if (!guest) return;
-        guests = guests.map(item => item.id === guestId ? { ...item, table: null } : item);
+        guests = guests.map(item => item.id === guestId ? { ...item, table: null, seatIndex: null } : item);
         selectedAffiliation = guest.affiliation;
         render();
         closeSeatPicker(false);
@@ -642,12 +890,12 @@
       }
       function assignMemberToSeat(guestId) {
         if (!activeSeat) return;
-        const { tableCode, guestId: previousGuestId, groupName } = activeSeat;
+        const { tableCode, seatIndex, guestId: previousGuestId, groupName } = activeSeat;
         const guest = guests.find(item => item.id === guestId && !item.table && item.affiliation === groupName);
         if (!guest) return;
         guests = guests.map(item => {
-          if (item.id === previousGuestId) return { ...item, table: null };
-          if (item.id === guestId) return { ...item, table: tableCode };
+          if (item.id === previousGuestId) return { ...item, table: null, seatIndex: null };
+          if (item.id === guestId) return { ...item, table: tableCode, seatIndex };
           return item;
         });
         selectedAffiliation = groupName;
@@ -708,7 +956,7 @@
         const seated = guests.filter(guest => guest.table).length;
         els.occupancy.innerHTML = `<strong>${seated}</strong> of ${capacity} seats assigned`;
       }
-      function render() { renderGroups(); renderTables(); renderSummary(); save(); }
+      function render() { renderGroups(); renderTables(); renderSummary(); if (activeTableEditorCode) renderTableEditor(); save(); }
       function showToast(message) {
         els.toast.textContent = message;
         els.toast.classList.add('show');
@@ -718,15 +966,16 @@
       function assignGroup(affiliation, tableCode) {
         const table = TABLES.find(item => item.code === tableCode);
         if (!table) return;
-        const occupants = tableOccupants(tableCode).length;
-        const space = table.capacity - occupants;
+        const usedSeats = new Set(tableOccupants(tableCode).map(guest => guest.seatIndex));
+        const freeSeats = Array.from({ length: table.capacity }, (_, index) => index).filter(index => !usedSeats.has(index));
+        const space = freeSeats.length;
         const unseated = guests.filter(guest => guest.affiliation === affiliation && !guest.table)
           .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
         if (!unseated.length) { showToast(`${affiliation} has no unseated guests.`); return; }
         if (!space) { showToast(`Table ${tableCode} is full. Choose a table with open seats.`); return; }
         const placed = unseated.slice(0, space);
-        const ids = new Set(placed.map(guest => guest.id));
-        guests = guests.map(guest => ids.has(guest.id) ? { ...guest, table: tableCode } : guest);
+        const placement = new Map(placed.map((guest, index) => [guest.id, freeSeats[index]]));
+        guests = guests.map(guest => placement.has(guest.id) ? { ...guest, table: tableCode, seatIndex: placement.get(guest.id) } : guest);
         selectedAffiliation = unseated.length > placed.length ? affiliation : null;
         render();
         const remainder = unseated.length - placed.length;
@@ -738,7 +987,7 @@
       function clearTable(tableCode) {
         const count = tableOccupants(tableCode).length;
         if (!count) return;
-        guests = guests.map(guest => guest.table === tableCode ? { ...guest, table: null } : guest);
+        guests = guests.map(guest => guest.table === tableCode ? { ...guest, table: null, seatIndex: null } : guest);
         selectedAffiliation = null;
         render();
         showToast(`Cleared table ${tableCode}; ${count} ${count === 1 ? 'guest is' : 'guests are'} back in their groups.`);
@@ -831,7 +1080,7 @@
             let id = String(item.id || makeId());
             if (seenIds.has(id)) id = makeId();
             seenIds.add(id);
-            return { id, name: String(item.name).trim(), affiliation: String(item.affiliation).trim(), table: validTableCodes.has(item.table) ? item.table : null };
+            return { id, name: String(item.name).trim(), affiliation: String(item.affiliation).trim(), table: validTableCodes.has(item.table) ? item.table : null, seatIndex: item.seatIndex ?? null };
           });
           const currentVersion = {
             versionId: String(payload.metadata.versionId || makeId()),
@@ -840,7 +1089,7 @@
             timestamp: payload.metadata.timestamp || new Date().toISOString()
           };
           TABLES = tables;
-          guests = importedGuests;
+          guests = normalizeGuestSeats(importedGuests, tables);
           versionHistory = [...sanitizeVersionHistory(payload.metadata.previousVersions), ...sanitizeVersionHistory([currentVersion])];
           els.guestInput.value = rowsToText(guests.map(guest => [guest.name, guest.affiliation]));
           els.status.textContent = `Imported ${guests.length} guests from “${currentVersion.versionName}”.`;
@@ -860,6 +1109,16 @@
       $('#export-json-open').addEventListener('click', event => openVersionControl(event.currentTarget));
       $('#import-json-open').addEventListener('click', () => els.jsonFile.click());
       els.jsonFile.addEventListener('change', event => importPlan(event.currentTarget.files?.[0]));
+      $('#table-editor-close').addEventListener('click', () => closeTableEditor());
+      els.tableEditorModal.addEventListener('click', event => { if (event.target === els.tableEditorModal) closeTableEditor(); });
+      els.seatEditorSearch.addEventListener('input', renderTableEditor);
+      els.seatEditorUnseat.addEventListener('dragover', event => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; els.seatEditorUnseat.classList.add('drag-over'); });
+      els.seatEditorUnseat.addEventListener('dragleave', () => els.seatEditorUnseat.classList.remove('drag-over'));
+      els.seatEditorUnseat.addEventListener('drop', event => {
+        event.preventDefault();
+        els.seatEditorUnseat.classList.remove('drag-over');
+        unseatEditorGuest(event.dataTransfer.getData('text/plain'));
+      });
       $('#version-modal-close').addEventListener('click', closeVersionControl);
       els.versionModal.addEventListener('click', event => { if (event.target === els.versionModal) closeVersionControl(); });
       $('#seat-picker-close').addEventListener('click', () => closeSeatPicker());
@@ -870,7 +1129,8 @@
       });
       document.addEventListener('keydown', event => {
         if (event.key !== 'Escape') return;
-        if (!els.versionModal.hidden) closeVersionControl();
+        if (!els.tableEditorModal.hidden) closeTableEditor();
+        else if (!els.versionModal.hidden) closeVersionControl();
         else if (!els.seatPicker.hidden) closeSeatPicker();
       });
       window.addEventListener('resize', () => {
@@ -890,7 +1150,7 @@
       $('#reset-btn').addEventListener('click', () => {
         const seated = guests.filter(guest => guest.table).length;
         if (!seated) { showToast('No seats to reset yet.'); return; }
-        guests = guests.map(guest => ({ ...guest, table: null }));
+        guests = guests.map(guest => ({ ...guest, table: null, seatIndex: null }));
         selectedAffiliation = null;
         render();
         showToast('All guests moved back to their affiliation groups.');
@@ -906,7 +1166,7 @@
         els.guestInput.value = rowsToText(guests.map(guest => [guest.name, guest.affiliation]));
       } else {
         els.guestInput.value = rowsToText(sampleRows);
-        guests = sampleRows.map(([name, affiliation]) => ({ id: makeId(), name, affiliation, table: null }));
+        guests = sampleRows.map(([name, affiliation]) => ({ id: makeId(), name, affiliation, table: null, seatIndex: null }));
       }
       render();
     })();
