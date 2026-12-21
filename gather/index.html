@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f4ef">
   <meta name="robots" content="noindex, nofollow">
-  <title>Gather â€” Wedding seating planner</title>
+  <title>Gather — Wedding seating planner</title>
   <style>
     :root {
       color-scheme: light;
@@ -197,7 +197,7 @@
             <div class="panel-head-row"><h2 class="panel-title">Affiliation groups</h2><span class="guest-total" id="guest-total">0 guests</span></div>
           </div>
           <button class="import-toggle" id="import-toggle" type="button" aria-expanded="true" aria-controls="import-box">
-            <span>Paste guest list</span><span class="chevron" aria-hidden="true">âŒƒ</span>
+            <span>Paste guest list</span><span class="chevron" aria-hidden="true">⌃</span>
           </button>
           <div class="import-box" id="import-box">
             <p class="import-hint">One guest per line: name, affiliation. Example: John Doe, College</p>
@@ -211,7 +211,7 @@
           </div>
           <div class="group-search-wrap">
             <label class="sr-only" for="group-search">Search affiliation groups</label>
-            <span class="group-search-icon" aria-hidden="true">âŒ•</span>
+            <span class="group-search-icon" aria-hidden="true">⌕</span>
             <input class="group-search" id="group-search" type="search" placeholder="Find an affiliation" autocomplete="off">
           </div>
           <div class="group-list" id="group-list" aria-label="Draggable groups"></div>
@@ -318,7 +318,7 @@
           if (!name || !affiliation) continue;
           rows.push({ id: makeId(), name, affiliation, table: null });
         }
-        if (!rows.length) return { rows: [], error: 'Couldnâ€™t find guest names and affiliations. Try: 1, John Doe, College' };
+        if (!rows.length) return { rows: [], error: 'Couldn’t find guest names and affiliations. Try: 1, John Doe, College' };
         return { rows, error: '' };
       }
       function getGroups() {
@@ -359,9 +359,9 @@
         els.groupList.innerHTML = visibleGroups.length ? visibleGroups.map(group => `
           <button class="group-card ${group.remaining === 0 ? 'all-seated' : ''} ${selectedAffiliation === group.name ? 'selected' : ''}" type="button" draggable="${group.remaining > 0}" data-affiliation="${escapeHTML(group.name)}" aria-label="${escapeHTML(group.name)}, ${group.remaining} unseated of ${group.total} guests. Drag onto a table or select and click a table." style="--group-color:${group.color}" data-pattern="${group.pattern}">
             <span class="group-dot" data-pattern="${group.pattern}" aria-hidden="true"></span>
-            <span class="group-copy"><span class="group-name">${escapeHTML(group.name)}</span><span class="group-counts ${group.remaining === 0 ? 'complete' : ''}">${group.remaining === 0 ? `${group.seated} guests seated Â· All seated` : `${group.seated} seated Â· ${group.remaining} to place`}</span></span>
-            <span class="group-count" aria-hidden="true">${group.remaining === 0 ? 'âœ“' : group.remaining}</span>
-          </button>`).join('') : groups.length && query ? `<div class="empty-groups">No groups match â€œ${escapeHTML(els.groupSearch.value.trim())}â€.</div>` : '<div class="empty-groups">Your affiliation groups will appear here after you paste a guest list.</div>';
+            <span class="group-copy"><span class="group-name">${escapeHTML(group.name)}</span><span class="group-counts ${group.remaining === 0 ? 'complete' : ''}">${group.remaining === 0 ? `${group.seated} guests seated · All seated` : `${group.seated} seated · ${group.remaining} to place`}</span></span>
+            <span class="group-count" aria-hidden="true">${group.remaining === 0 ? '✓' : group.remaining}</span>
+          </button>`).join('') : groups.length && query ? `<div class="empty-groups">No groups match “${escapeHTML(els.groupSearch.value.trim())}”.</div>` : '<div class="empty-groups">Your affiliation groups will appear here after you paste a guest list.</div>';
         els.legend.innerHTML = groups.map(group => `<span class="legend-item" style="--group-color:${group.color}"><span class="legend-dot" data-pattern="${group.pattern}" aria-hidden="true"></span>${escapeHTML(group.name)}</span>`).join('');
         els.groupList.querySelectorAll('.group-card').forEach(card => {
           card.addEventListener('click', () => {
@@ -380,7 +380,7 @@
       }
       function seatMarkup(table, guest, index, groupStyles) {
         const group = guest ? groupStyles.get(guest.affiliation) : null;
-        const seat = `<button class="seat ${guest ? 'occupied' : ''}" type="button" ${guest ? `style="--seat-color:${group.color}" data-pattern="${group.pattern}" title="${escapeHTML(guest.affiliation)} â€” click to unseat" aria-label="${escapeHTML(guest.affiliation)} guest at table ${table.code}; click to unseat"` : `title="Empty seat at table ${table.code}" aria-label="Empty seat at table ${table.code}"`} data-seat-table="${table.code}" data-seat-guest="${guest?.id || ''}"></button>`;
+        const seat = `<button class="seat ${guest ? 'occupied' : ''}" type="button" ${guest ? `style="--seat-color:${group.color}" data-pattern="${group.pattern}" title="${escapeHTML(guest.affiliation)} — click to unseat" aria-label="${escapeHTML(guest.affiliation)} guest at table ${table.code}; click to unseat"` : `title="Empty seat at table ${table.code}" aria-label="Empty seat at table ${table.code}"`} data-seat-table="${table.code}" data-seat-guest="${guest?.id || ''}"></button>`;
         if (table.orientation === 'vertical') {
           const side = index % 2 === 0 ? 1 : 3;
           const row = Math.floor(index / 2) + 1;
@@ -396,7 +396,7 @@
         const allSeats = Array.from({ length: table.capacity }, (_, index) => seatMarkup(table, occupants[index] || null, index, groupStyles)).join('');
         const columns = table.orientation === 'horizontal' ? `repeat(${Math.ceil(table.capacity / 2)},1fr)` : '11px 1fr 11px';
         const rows = table.orientation === 'vertical' ? `repeat(${table.capacity / 2},1fr)` : '8px 1fr 8px';
-        const resetControl = occupants.length ? `<button class="table-reset" type="button" data-reset-table="${table.code}" title="Clear table ${table.code}" aria-label="Clear all guests from table ${table.code}">Ã—</button>` : '';
+        const resetControl = occupants.length ? `<button class="table-reset" type="button" data-reset-table="${table.code}" title="Clear table ${table.code}" aria-label="Clear all guests from table ${table.code}">×</button>` : '';
         return `<div class="table-unit ${table.orientation}" data-table="${table.code}" role="group" aria-label="Table ${table.code}, ${occupants.length} of ${table.capacity} seats occupied">
           <span class="table-name">${table.code}</span>
           ${resetControl}
@@ -524,4 +524,3 @@
   </script>
 </body>
 </html>
-
