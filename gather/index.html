@@ -33,10 +33,10 @@
     main { max-width: 1600px; margin: 0 auto; padding: 34px 40px 50px; }
     .heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
     .eyebrow { margin: 0 0 7px; color: #85877f; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; }
-    h1 { margin: 0; font: 400 37px/1.12 Georgia, "Times New Roman", serif; letter-spacing: -.8px; }
-    .subhead { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    h1 { margin: 0; font: 400 40px/1.12 Georgia, "Times New Roman", serif; letter-spacing: -.8px; }
+    .subhead { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
     .header-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; align-items: center; }
-    .btn { border: 1px solid #dcded6; background: transparent; color: #494e47; border-radius: 6px; padding: 10px 14px; font-size: 12px; font-weight: 600; transition: .16s ease; }
+    .btn { border: 1px solid #dcded6; background: transparent; color: #494e47; border-radius: 6px; padding: 10px 14px; font-size: 13px; font-weight: 600; transition: .16s ease; }
     .btn:hover { border-color: #aab3a6; background: #f9f8f4; }
     .btn.primary { color: white; background: var(--green); border-color: var(--green); }
     .btn.primary:hover { background: var(--green-dark); }
@@ -45,7 +45,7 @@
     .sidebar { overflow: hidden; }
     .panel-head { padding: 17px 18px 14px; border-bottom: 1px solid #efeee9; }
     .panel-head-row { display: flex; align-items: center; justify-content: space-between; }
-    .panel-title { margin: 0; font-size: 13px; font-weight: 700; }
+    .panel-title { margin: 0; font-size: 14px; font-weight: 700; }
     .guest-total { color: #92948c; font-size: 11px; }
     .import-toggle { width: 100%; border: 0; border-bottom: 1px solid #efeee9; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; color: #62675e; background: #fbfaf6; font-size: 11px; font-weight: 650; text-align: left; }
     .import-toggle:hover { color: var(--green-dark); background: #f7f7f1; }
@@ -62,7 +62,7 @@
     .group-list { padding: 6px 10px 12px; }
     .group-search-wrap { position: relative; padding: 12px 12px 3px; }
     .group-search-icon { position: absolute; top: 22px; left: 23px; color: #9a9b93; font-size: 13px; pointer-events: none; }
-    .group-search { width: 100%; height: 35px; padding: 0 10px 0 31px; border: 1px solid #e7e5de; border-radius: 5px; color: #41463f; background: #fffefa; font-size: 11px; outline: none; }
+    .group-search { width: 100%; height: 38px; padding: 0 10px 0 31px; border: 1px solid #e7e5de; border-radius: 5px; color: #41463f; background: #fffefa; font-size: 12px; outline: none; }
     .group-search::placeholder { color: #a0a198; }
     .group-search:focus { border-color: #9eae9d; box-shadow: 0 0 0 3px #526b5714; }
     .group-card { width: 100%; min-height: 57px; margin: 5px 0; padding: 10px 11px; display: grid; grid-template-columns: 14px minmax(0,1fr) auto; align-items: center; gap: 10px; border: 1px solid #eeede7; border-radius: 6px; color: var(--ink); background: white; text-align: left; transition: border-color .15s, background .15s, transform .15s; }
@@ -78,8 +78,8 @@
     .group-dot[data-pattern="6"], .legend-dot[data-pattern="6"] { background-image: repeating-linear-gradient(45deg, #fff 0 2px, transparent 2px 5px), repeating-linear-gradient(-45deg, #fff 0 2px, transparent 2px 5px); }
     .group-dot[data-pattern="7"], .legend-dot[data-pattern="7"] { background-image: repeating-linear-gradient(0deg, #ffffffd9 0 2px, transparent 2px 5px), repeating-linear-gradient(90deg, #ffffffd9 0 2px, transparent 2px 5px); }
     .group-copy { display: block; min-width: 0; }
-    .group-name { display: block; overflow: hidden; color: #3c403b; font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
-    .group-counts { display: block; margin-top: 3px; color: #96978f; font-size: 10px; line-height: 1.35; white-space: normal; }
+    .group-name { display: block; overflow: hidden; color: #3c403b; font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .group-counts { display: block; margin-top: 3px; color: #777b73; font-size: 11px; line-height: 1.35; white-space: normal; }
     .group-count { min-width: 27px; padding: 4px 6px; border: 1px solid #efeee9; border-radius: 4px; color: #666b62; font-size: 10px; font-weight: 650; text-align: center; }
     .group-card.all-seated { border-color: #b8cbb5; background: #edf4eb; }
     .group-card.all-seated .group-count { min-width: 24px; border-color: #c9d9c4; color: #496a48; background: #e3eee0; font-size: 13px; }
@@ -88,9 +88,9 @@
     .sidebar-foot { padding: 12px 16px; border-top: 1px solid #efeee9; color: #8b8d85; font-size: 10px; line-height: 1.45; }
     .canvas-panel { min-width: 0; padding: 18px 19px 14px; }
     .canvas-toolbar { display: flex; align-items: center; justify-content: space-between; margin: 1px 1px 14px; }
-    .canvas-label { display: flex; gap: 9px; align-items: center; color: #6d7169; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+    .canvas-label { display: flex; gap: 9px; align-items: center; color: #6d7169; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
     .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #8ba389; box-shadow: 0 0 0 3px #8ba38920; }
-    .occupancy { color: #8c8e86; font-size: 11px; }
+    .occupancy { color: #777b73; font-size: 12px; }
     .occupancy strong { color: #51564f; font-weight: 650; }
     .room-shell { min-height: 470px; display: grid; grid-template-columns: 42px minmax(0,1fr); border: 1px solid #deded6; border-radius: 6px; overflow: hidden; background: #fcfbf7; }
     .entry-rail { display: flex; justify-content: center; align-items: center; border-right: 1px solid #d9d9d2; color: #85877f; background: #eeeee9; writing-mode: vertical-rl; transform: none; font-size: 9px; font-weight: 700; letter-spacing: 2px; }
@@ -103,20 +103,19 @@
     .table-unit.drop-ready { outline-color: #a4b59e; background: #526b5709; }
     .table-unit.just-filled { animation: fillflash .75s ease; }
     @keyframes fillflash { 0% { outline-color: #789171; } 100% { outline-color: transparent; } }
-    .table-name { position: absolute; z-index: 2; top: 0; left: 50%; min-width: 21px; height: 21px; padding: 0 5px; display: grid; place-items: center; transform: translateX(-50%); border: 1px solid #4d6e54; border-radius: 3px; color: white; background: #58785d; box-shadow: 0 2px 4px #35443727; font-size: 10px; font-weight: 750; }
+    .table-name { position: absolute; z-index: 2; top: 0; left: 50%; min-width: 23px; height: 23px; padding: 0 5px; display: grid; place-items: center; transform: translateX(-50%); border: 1px solid #4d6e54; border-radius: 3px; color: white; background: #58785d; box-shadow: 0 2px 4px #35443727; font-size: 11px; font-weight: 750; }
     .table-reset { position: absolute; z-index: 3; top: 1px; right: -7px; width: 18px; height: 18px; padding: 0; display: grid; place-items: center; border: 1px solid #dddcd4; border-radius: 50%; color: #74786f; background: #fffefa; box-shadow: 0 1px 4px #0000000c; font-size: 13px; line-height: 1; }
     .table-reset:hover { color: #9c5d50; border-color: #d8aaa0; background: #fff8f5; }
     .table-layout { display: grid; align-items: stretch; gap: 2px; padding: 3px; border: 1px dashed transparent; border-radius: 5px; transition: border-color .15s; }
     .table-unit:hover .table-layout { border-color: #e5e4dc; }
-    .vertical .table-layout { width: 60px; height: 145px; grid-template-columns: 11px 1fr 11px; }
-    .horizontal .table-layout { width: min(100%, 234px); min-width: 168px; height: 68px; grid-template-rows: 11px 1fr 11px; }
+    .vertical .table-layout { width: 68px; height: 190px; grid-template-columns: 14px 1fr 14px; }
+    .horizontal .table-layout { width: min(100%, 258px); min-width: 180px; height: 82px; grid-template-rows: 13px 1fr 13px; }
     .table-body { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1px solid #d7c39d; border-radius: 2px; background: linear-gradient(90deg,#e2d1ae,#d6bd8d 48%,#e6d5b2); box-shadow: inset 0 0 0 1px #efdfbd; }
     .table-groups { min-width: 0; min-height: 0; width: 100%; height: 100%; overflow: hidden; }
     .vertical .table-groups { display: flex; flex-direction: row; align-items: stretch; gap: 1px; }
-    .vertical .table-group-label { min-width: 0; flex: 1 1 0; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 3px 1px; border-radius: 2px; color: #252a24; background-color: var(--group-color); font-size: 6px; font-weight: 650; line-height: 1.05; text-align: center; white-space: nowrap; writing-mode: vertical-rl; text-orientation: mixed; }
+    .vertical .table-group-label { min-width: 0; flex: 1 1 0; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 3px 1px; border-radius: 2px; color: #252a24; background-color: var(--group-color); font-size: 7px; font-weight: 650; line-height: 1.05; text-align: center; white-space: nowrap; writing-mode: vertical-rl; text-orientation: mixed; }
     .horizontal .table-groups { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 1px 4px; padding: 1px 3px; }
-    .horizontal .table-group-label { min-width: 0; max-width: 100%; overflow: hidden; padding: 2px 3px; border-radius: 2px; color: #252a24; background-color: var(--group-color); font-size: 7px; font-weight: 650; line-height: 1; text-overflow: ellipsis; white-space: nowrap; }
-    .table-group-count { margin-inline-start: 2px; font-size: 5px; font-weight: 800; }
+    .horizontal .table-group-label { min-width: 0; max-width: 100%; overflow: hidden; padding: 3px 4px; border-radius: 2px; color: #252a24; background-color: var(--group-color); font-size: 9px; font-weight: 650; line-height: 1.05; text-overflow: ellipsis; white-space: nowrap; }
     .table-group-label[data-pattern="1"] { background-image: repeating-linear-gradient(135deg, #ffffffd9 0 2px, transparent 2px 4px); }
     .table-group-label[data-pattern="2"] { background-image: repeating-linear-gradient(45deg, #ffffffd9 0 2px, transparent 2px 4px); }
     .table-group-label[data-pattern="3"] { background-image: repeating-linear-gradient(0deg, #ffffffd9 0 2px, transparent 2px 4px); }
@@ -126,7 +125,7 @@
     .table-group-label[data-pattern="7"] { background-image: repeating-linear-gradient(0deg, #ffffffd9 0 2px, transparent 2px 5px), repeating-linear-gradient(90deg, #ffffffd9 0 2px, transparent 2px 5px); }
     .vertical .table-body { grid-column: 2; grid-row: 1 / -1; }
     .horizontal .table-body { grid-column: 1 / -1; grid-row: 2; flex-direction: row; }
-    .seat { width: 10px; height: 12px; padding: 0; border: 1px solid #aaa99f; border-radius: 2px; background: #e5e4df; box-shadow: 0 1px 1px #0000000d; transition: background .15s, transform .15s; }
+    .seat { width: 12px; height: 15px; padding: 0; border: 1px solid #8f9086; border-radius: 3px; background: #e5e4df; box-shadow: 0 1px 1px #0000000d; transition: background .15s, transform .15s; }
     .seat.occupied { border-color: #34382f; background-color: var(--seat-color); }
     .seat.occupied[data-pattern="1"] { background-image: repeating-linear-gradient(135deg, #ffffffd9 0 2px, transparent 2px 4px); }
     .seat.occupied[data-pattern="2"] { background-image: repeating-linear-gradient(45deg, #ffffffd9 0 2px, transparent 2px 4px); }
@@ -136,19 +135,19 @@
     .seat.occupied[data-pattern="6"] { background-image: repeating-linear-gradient(45deg, #ffffffd9 0 2px, transparent 2px 5px), repeating-linear-gradient(-45deg, #ffffffd9 0 2px, transparent 2px 5px); }
     .seat.occupied[data-pattern="7"] { background-image: repeating-linear-gradient(0deg, #ffffffd9 0 2px, transparent 2px 5px), repeating-linear-gradient(90deg, #ffffffd9 0 2px, transparent 2px 5px); }
     .seat:hover { transform: scale(1.25); z-index: 1; }
-    .horizontal .seat { width: 12px; height: 10px; }
-    .table-capacity { position: absolute; bottom: 3px; left: 50%; z-index: 1; transform: translateX(-50%); color: #696d63; background: #eadcbd; padding: 1px 3px; border-radius: 2px; font-size: 7px; font-weight: 700; white-space: nowrap; }
+    .horizontal .seat { width: 16px; height: 13px; }
+    .table-capacity { position: absolute; bottom: 3px; left: 50%; z-index: 1; transform: translateX(-50%); color: #55594f; background: #eadcbd; padding: 2px 4px; border-radius: 2px; font-size: 8px; font-weight: 700; white-space: nowrap; }
     .horizontal .table-capacity { bottom: auto; left: 50%; }
     .map-note { display: flex; align-items: center; justify-content: center; gap: 10px; color: #92938b; font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase; }
     .map-note::before, .map-note::after { width: min(80px,13%); height: 1px; background: #e2e0d8; content: ""; }
-    .canvas-foot { min-height: 44px; padding: 12px 2px 0; display: flex; justify-content: space-between; gap: 14px; color: #85877f; font-size: 10px; }
+    .canvas-foot { min-height: 44px; padding: 12px 2px 0; display: flex; justify-content: space-between; gap: 14px; color: #74786f; font-size: 11px; }
     .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
     .legend-item { display: inline-flex; align-items: center; gap: 5px; }
     .legend-dot { width: 10px; height: 10px; border: 1px solid #30342e66; border-radius: 2px; background-color: var(--group-color); }
     .save-label { white-space: nowrap; }
     .toast { position: fixed; right: 28px; bottom: 26px; z-index: 10; max-width: min(360px, calc(100vw - 40px)); padding: 11px 15px; transform: translateY(10px); border: 1px solid #d7ddd3; border-radius: 6px; color: #455646; background: #fbfdf8; box-shadow: 0 8px 26px #28372920; opacity: 0; pointer-events: none; font-size: 12px; transition: .2s ease; }
     .toast.show { transform: translateY(0); opacity: 1; }
-    .seat-tooltip { position: fixed; z-index: 30; max-width: min(260px, calc(100vw - 24px)); padding: 7px 9px; border: 1px solid #4b5847; border-radius: 4px; color: #fff; background: #30392f; box-shadow: 0 5px 16px #10140f35; opacity: 0; pointer-events: none; font-size: 11px; line-height: 1.35; transition: opacity .07s ease; }
+    .seat-tooltip { position: fixed; z-index: 30; max-width: min(300px, calc(100vw - 24px)); padding: 8px 11px; border: 1px solid #4b5847; border-radius: 4px; color: #fff; background: #30392f; box-shadow: 0 5px 16px #10140f35; opacity: 0; pointer-events: none; font-size: 12px; line-height: 1.35; transition: opacity .07s ease; }
     .seat-tooltip.visible { opacity: 1; }
     .seat-tooltip[hidden] { display: none; }
     .modal-backdrop { position: fixed; inset: 0; z-index: 20; padding: 20px; display: grid; place-items: center; background: rgba(28,31,27,.46); backdrop-filter: blur(3px); }
@@ -491,8 +490,8 @@
       }
       function seatMarkup(table, guest, index, groupStyles) {
         const group = guest ? groupStyles.get(guest.affiliation) : null;
-        const tooltipText = guest ? `${guest.affiliation} — click to unseat` : `Empty seat at table ${table.code}`;
-        const seat = `<button class="seat ${guest ? 'occupied' : ''}" type="button" ${guest ? `style="--seat-color:${group.color}" data-pattern="${group.pattern}" aria-label="${escapeHTML(guest.affiliation)} guest at table ${table.code}; click to unseat"` : `aria-label="Empty seat at table ${table.code}"`} data-tooltip="${escapeHTML(tooltipText)}" data-seat-table="${table.code}" data-seat-guest="${guest?.id || ''}"></button>`;
+        const tooltipText = guest ? `${guest.name} - ${guest.affiliation}` : `Empty seat at table ${table.code}`;
+        const seat = `<button class="seat ${guest ? 'occupied' : ''}" type="button" ${guest ? `style="--seat-color:${group.color}" data-pattern="${group.pattern}" aria-label="${escapeHTML(guest.name)} - ${escapeHTML(guest.affiliation)} at table ${table.code}"` : `aria-label="Empty seat at table ${table.code}"`} data-tooltip="${escapeHTML(tooltipText)}" data-seat-table="${table.code}" data-seat-guest="${guest?.id || ''}"></button>`;
         if (table.orientation === 'vertical') {
           const side = index % 2 === 0 ? 1 : 3;
           const row = Math.floor(index / 2) + 1;
@@ -509,10 +508,10 @@
         const groupCounts = new Map();
         occupants.forEach(guest => groupCounts.set(guest.affiliation, (groupCounts.get(guest.affiliation) || 0) + 1));
         const rankedGroups = [...groupCounts.entries()].map(([name, count]) => ({ name, count, ...groupStyles.get(name) })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-        const groupLabels = rankedGroups.map((group, index) => `<span class="table-group-label" role="listitem" data-pattern="${group.pattern}" data-tooltip="${escapeHTML(`${group.name}: ${group.count} ${group.count === 1 ? 'guest' : 'guests'} at table ${table.code}; rank ${index + 1}`)}" style="--group-color:${group.color}" aria-label="${escapeHTML(group.name)}, ${group.count} ${group.count === 1 ? 'guest' : 'guests'}, rank ${index + 1}">${escapeHTML(group.name)}<span class="table-group-count">${group.count}</span></span>`).join('');
+        const groupLabels = rankedGroups.map(group => `<span class="table-group-label" role="listitem" data-pattern="${group.pattern}" data-tooltip="${escapeHTML(`${group.name} (${group.count})`)}" style="--group-color:${group.color}" aria-label="${escapeHTML(`${group.name} (${group.count})`)}">${escapeHTML(group.name)} (${group.count})</span>`).join('');
         const tableBody = `<div class="table-body"><div class="table-groups" role="list" aria-label="Groups in table ${table.code}, sorted by descending number of guests">${groupLabels}</div></div>`;
-        const columns = table.orientation === 'horizontal' ? `repeat(${Math.ceil(table.capacity / 2)},1fr)` : '11px 1fr 11px';
-        const rows = table.orientation === 'vertical' ? `repeat(${table.capacity / 2},1fr)` : '11px 1fr 11px';
+        const columns = table.orientation === 'horizontal' ? `repeat(${Math.ceil(table.capacity / 2)},1fr)` : '14px 1fr 14px';
+        const rows = table.orientation === 'vertical' ? `repeat(${table.capacity / 2},1fr)` : '13px 1fr 13px';
         const resetControl = occupants.length ? `<button class="table-reset" type="button" data-reset-table="${table.code}" title="Clear table ${table.code}" aria-label="Clear all guests from table ${table.code}">×</button>` : '';
         return `<div class="table-unit ${table.orientation}" data-table="${table.code}" role="group" aria-label="Table ${table.code}, ${occupants.length} of ${table.capacity} seats occupied">
           <span class="table-name">${table.code}</span>
