@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ef">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Gather â€” Wedding seating planner</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #252825;
+      --muted: #797d75;
+      --line: #e8e6df;
+      --paper: #fffefa;
+      --wash: #f6f4ef;
+      --green: #526b57;
+      --green-dark: #3d5542;
+      --gold: #c49a55;
+      --shadow: 0 12px 35px rgba(46, 47, 39, .06);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--wash); }
+    button, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; }
+    .topbar { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; border-bottom: 1px solid #e9e6de; background: rgba(255,254,250,.78); }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: Georgia, serif; font-size: 19px; letter-spacing: -.3px; }
+    .brand-mark { width: 24px; height: 24px; border: 1px solid var(--green); border-radius: 50%; display: grid; place-items: center; color: var(--green); font-size: 14px; }
+    .top-meta { display: flex; gap: 26px; align-items: center; color: var(--muted); font-size: 11px; letter-spacing: 1.25px; text-transform: uppercase; }
+    .top-meta strong { color: #4d504b; font-weight: 600; }
+    main { max-width: 1600px; margin: 0 auto; padding: 34px 40px 50px; }
+    .heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+    .eyebrow { margin: 0 0 7px; color: #85877f; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; }
+    h1 { margin: 0; font: 400 37px/1.12 Georgia, "Times New Roman", serif; letter-spacing: -.8px; }
+    .subhead { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    .header-actions { display: flex; gap: 9px; align-items: center; }
+    .btn { border: 1px solid #dcded6; background: transparent; color: #494e47; border-radius: 6px; padding: 10px 14px; font-size: 12px; font-weight: 600; transition: .16s ease; }
+    .btn:hover { border-color: #aab3a6; background: #f9f8f4; }
+    .btn.primary { color: white; background: var(--green); border-color: var(--green); }
+    .btn.primary:hover { background: var(--green-dark); }
+    .workspace { display: grid; grid-template-columns: 285px minmax(0,1fr); align-items: start; gap: 20px; }
+    .panel { border: 1px solid var(--line); border-radius: 9px; background: var(--paper); box-shadow: var(--shadow); }
+    .sidebar { overflow: hidden; }
+    .panel-head { padding: 17px 18px 14px; border-bottom: 1px solid #efeee9; }
+    .panel-head-row { display: flex; align-items: center; justify-content: space-between; }
+    .panel-title { margin: 0; font-size: 13px; font-weight: 700; }
+    .guest-total { color: #92948c; font-size: 11px; }
+    .import-toggle { width: 100%; border: 0; border-bottom: 1px solid #efeee9; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; color: #62675e; background: #fbfaf6; font-size: 11px; font-weight: 650; text-align: left; }
+    .import-toggle:hover { color: var(--green-dark); background: #f7f7f1; }
+    .chevron { transition: transform .2s ease; }
+    .import-toggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+    .import-box { padding: 13px 15px 15px; border-bottom: 1px solid #efeee9; background: #fbfaf6; }
+    .import-box[hidden] { display: none; }
+    .import-hint { margin: 0 0 8px; color: #85877f; font-size: 10px; line-height: 1.5; }
+    textarea { width: 100%; min-height: 124px; resize: vertical; padding: 10px; border: 1px solid #e5e3dc; border-radius: 5px; color: #4b5049; background: white; font: 11px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; outline: 0; }
+    textarea:focus { border-color: #9eae9d; box-shadow: 0 0 0 3px #526b5714; }
+    .import-actions { display: flex; gap: 7px; margin-top: 8px; }
+    .import-actions .btn { padding: 8px 10px; font-size: 10px; }
+    .import-status { min-height: 15px; margin: 7px 0 0; color: var(--green-dark); font-size: 10px; }
+    .group-list { padding: 6px 10px 12px; }
+    .group-search-wrap { position: relative; padding: 12px 12px 3px; }
+    .group-search-icon { position: absolute; top: 22px; left: 23px; color: #9a9b93; font-size: 13px; pointer-events: none; }
+    .group-search { width: 100%; height: 35px; padding: 0 10px 0 31px; border: 1px solid #e7e5de; border-radius: 5px; color: #41463f; background: #fffefa; font-size: 11px; outline: none; }
+    .group-search::placeholder { color: #a0a198; }
+    .group-search:focus { border-color: #9eae9d; box-shadow: 0 0 0 3px #526b5714; }
+    .group-card { width: 100%; min-height: 57px; margin: 5px 0; padding: 10px 11px; display: grid; grid-template-columns: 14px minmax(0,1fr) auto; align-items: center; gap: 10px; border: 1px solid #eeede7; border-radius: 6px; color: var(--ink); background: white; text-align: left; transition: border-color .15s, background .15s, transform .15s; }
+    .group-card:hover { border-color: #c7d0c3; background: #fcfcf8; }
+    .group-card.selected { border-color: #80957f; background: #f5f8f2; box-shadow: 0 0 0 2px #526b5712; }
+    .group-card.dragging { opacity: .45; transform: scale(.98); }
+    .group-dot { width: 14px; height: 14px; border: 1px solid #30342e66; border-radius: 3px; background-color: var(--group-color); box-shadow: 0 0 0 2px color-mix(in srgb, var(--group-color) 15%, white); }
+    .group-dot[data-pattern="1"], .legend-dot[data-pattern="1"] { background-image: repeating-linear-gradient(135deg, #fff 0 2px, transparent 2px 4px); }
+    .group-dot[data-pattern="2"], .legend-dot[data-pattern="2"] { background-image: repeating-linear-gradient(45deg, #fff 0 2px, transparent 2px 4px); }
+    .group-dot[data-pattern="3"], .legend-dot[data-pattern="3"] { background-image: repeating-linear-gradient(0deg, #fff 0 2px, transparent 2px 4px); }
+    .group-dot[data-pattern="4"], .legend-dot[data-pattern="4"] { background-image: repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 4px); }
+    .group-dot[data-pattern="5"], .legend-dot[data-pattern="5"] { background-image: radial-gradient(#fff 0 1px, transparent 1.25px); background-size: 4px 4px; }
+    .group-dot[data-pattern="6"], .legend-dot[data-pattern="6"] { background-image: repeating-linear-gradient(45deg, #fff 0 2px, transparent 2px 5px), repeating-linear-gradient(-45deg, #fff 0 2px, transparent 2px 5px); }
+    .group-dot[data-pattern="7"], .legend-dot[data-pattern="7"] { background-image: repeating-linear-gradient(0deg, #ffffffd9 0 2px, transparent 2px 5px), repeating-linear-gradient(90deg, #ffffffd9 0 2px, transparent 2px 5px); }
+    .group-copy { display: block; min-width: 0; }
+    .group-name { display: block; overflow: hidden; color: #3c403b; font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .group-counts { display: block; margin-top: 3px; color: #96978f; font-size: 10px; line-height: 1.35; white-space: normal; }
+    .group-count { min-width: 27px; padding: 4px 6px; border: 1px solid #efeee9; border-radius: 4px; color: #666b62; font-size: 10px; font-weight: 650; text-align: center; }
+    .group-card.all-seated { border-color: #b8cbb5; background: #edf4eb; }
+    .group-card.all-seated .group-count { min-width: 24px; border-color: #c9d9c4; color: #496a48; background: #e3eee0; font-size: 13px; }
+    .group-card.all-seated .group-counts { color: #557253; font-weight: 600; }
+    .empty-groups { padding: 23px 12px; color: #85877f; font-size: 12px; line-height: 1.55; text-align: center; }
+    .sidebar-foot { padding: 12px 16px; border-top: 1px solid #efeee9; color: #8b8d85; font-size: 10px; line-height: 1.45; }
+    .canvas-panel { min-width: 0; padding: 18px 19px 14px; }
+    .canvas-toolbar { display: flex; align-items: center; justify-content: space-between; margin: 1px 1px 14px; }
+    .canvas-label { display: flex; gap: 9px; align-items: center; color: #6d7169; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #8ba389; box-shadow: 0 0 0 3px #8ba38920; }
+    .occupancy { color: #8c8e86; font-size: 11px; }
+    .occupancy strong { color: #51564f; font-weight: 650; }
+    .room-shell { min-height: 470px; display: grid; grid-template-columns: 42px minmax(0,1fr); border: 1px solid #deded6; border-radius: 6px; overflow: hidden; background: #fcfbf7; }
+    .entry-rail { display: flex; justify-content: center; align-items: center; border-right: 1px solid #d9d9d2; color: #85877f; background: #eeeee9; writing-mode: vertical-rl; transform: none; font-size: 9px; font-weight: 700; letter-spacing: 2px; }
+    .room { min-width: 0; padding: 24px 26px 21px; display: flex; flex-direction: column; justify-content: space-between; gap: 26px; background-image: radial-gradient(#dddcd3 0.55px, transparent .55px); background-size: 11px 11px; }
+    .top-tables { display: flex; align-items: flex-start; justify-content: space-around; gap: 11px; padding: 2px 1%; }
+    .lower-layout { display: grid; grid-template-columns: minmax(155px,1fr) 70px 70px minmax(155px,1fr); align-items: center; gap: clamp(12px,2vw,32px); margin: 1px 0 5px; }
+    .table-stack { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .center-pair { display: flex; align-items: center; justify-content: center; gap: 20px; }
+    .table-unit { position: relative; flex: 0 0 auto; padding-top: 17px; border-radius: 7px; outline: 2px solid transparent; outline-offset: 4px; transition: outline-color .15s, background .15s; }
+    .table-unit.drop-ready { outline-color: #a4b59e; background: #526b5709; }
+    .table-unit.just-filled { animation: fillflash .75s ease; }
+    @keyframes fillflash { 0% { outline-color: #789171; } 100% { outline-color: transparent; } }
+    .table-name { position: absolute; z-index: 2; top: 0; left: 50%; min-width: 21px; height: 21px; padding: 0 5px; display: grid; place-items: center; transform: translateX(-50%); border: 1px solid #4d6e54; border-radius: 3px; color: white; background: #58785d; box-shadow: 0 2px 4px #35443727; font-size: 10px; font-weight: 750; }
+    .table-reset { position: absolute; z-index: 3; top: 1px; right: -7px; width: 18px; height: 18px; padding: 0; display: grid; place-items: center; border: 1px solid #dddcd4; border-radius: 50%; color: #74786f; background: #fffefa; box-shadow: 0 1px 4px #0000000c; font-size: 13px; line-height: 1; }
+    .table-reset:hover { color: #9c5d50; border-color: #d8aaa0; background: #fff8f5; }
+    .table-layout { display: grid; align-items: stretch; gap: 2px; padding: 3px; border: 1px dashed transparent; border-radius: 5px; transition: border-color .15s; }
+    .table-unit:hover .table-layout { border-color: #e5e4dc; }
+    .vertical .table-layout { width: 60px; height: 145px; grid-template-columns: 11px 1fr 11px; }
+    .horizontal .table-layout { width: min(100%, 234px); min-width: 168px; height: 55px; grid-template-rows: 8px 1fr 8px; }
+    .table-body { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1px solid #d7c39d; border-radius: 2px; background: linear-gradient(90deg,#e2d1ae,#d6bd8d 48%,#e6d5b2); box-shadow: inset 0 0 0 1px #efdfbd; }
+    .vertical .table-body { grid-column: 2; grid-row: 1 / -1; }
+    .horizontal .table-body { grid-column: 1 / -1; grid-row: 2; flex-direction: row; }
+    .seat { width: 10px; height: 12px; padding: 0; border: 1px solid #aaa99f; border-radius: 2px; background: #e5e4df; box-shadow: 0 1px 1px #0000000d; transition: background .15s, transform .15s; }
+    .seat.occupied { border-color: #34382f; background-color: var(--seat-color); }
+    .seat.occupied[data-pattern="1"] { background-image: repeating-linear-gradient(135deg, #ffffffd9 0 2px, transparent 2px 4px); }
+    .seat.occupied[data-pattern="2"] { background-image: repeating-linear-gradient(45deg, #ffffffd9 0 2px, transparent 2px 4px); }
+    .seat.occupied[data-pattern="3"] { background-image: repeating-linear-gradient(0deg, #ffffffd9 0 2px, transparent 2px 4px); }
+    .seat.occupied[data-pattern="4"] { background-image: repeating-linear-gradient(90deg, #ffffffd9 0 2px, transparent 2px 4px); }
+    .seat.occupied[data-pattern="5"] { background-image: radial-gradient(#ffffffeb 0 1px, transparent 1.25px); background-size: 4px 4px; }
+    .seat.occupied[data-pattern="6"] { background-image: repeating-linear-gradient(45deg, #ffffffd9 0 2px, transparent 2px 5px), repeating-linear-gradient(-45deg, #ffffffd9 0 2px, transparent 2px 5px); }
+    .seat.occupied[data-pattern="7"] { background-image: repeating-linear-gradient(0deg, #ffffffd9 0 2px, transparent 2px 5px), repeating-linear-gradient(90deg, #ffffffd9 0 2px, transparent 2px 5px); }
+    .seat:hover { transform: scale(1.25); z-index: 1; }
+    .horizontal .seat { width: 12px; height: 10px; }
+    .table-capacity { position: absolute; bottom: 3px; left: 50%; z-index: 1; transform: translateX(-50%); color: #696d63; background: #eadcbd; padding: 1px 3px; border-radius: 2px; font-size: 7px; font-weight: 700; white-space: nowrap; }
+    .horizontal .table-capacity { bottom: auto; left: 50%; }
+    .map-note { display: flex; align-items: center; justify-content: center; gap: 10px; color: #92938b; font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase; }
+    .map-note::before, .map-note::after { width: min(80px,13%); height: 1px; background: #e2e0d8; content: ""; }
+    .canvas-foot { min-height: 44px; padding: 12px 2px 0; display: flex; justify-content: space-between; gap: 14px; color: #85877f; font-size: 10px; }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 10px; height: 10px; border: 1px solid #30342e66; border-radius: 2px; background-color: var(--group-color); }
+    .save-label { white-space: nowrap; }
+    .toast { position: fixed; right: 28px; bottom: 26px; z-index: 10; max-width: min(360px, calc(100vw - 40px)); padding: 11px 15px; transform: translateY(10px); border: 1px solid #d7ddd3; border-radius: 6px; color: #455646; background: #fbfdf8; box-shadow: 0 8px 26px #28372920; opacity: 0; pointer-events: none; font-size: 12px; transition: .2s ease; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 1100px) {
+      main { padding: 28px 24px 38px; }
+      .workspace { grid-template-columns: 255px minmax(0,1fr); gap: 14px; }
+      .room { padding: 22px 16px 19px; }
+      .lower-layout { grid-template-columns: minmax(135px,1fr) 61px 61px minmax(135px,1fr); gap: 12px; }
+      .center-pair { gap: 10px; }
+    }
+    @media (min-width: 761px) {
+      .canvas-panel { position: sticky; top: 14px; z-index: 2; }
+    }
+    @media (max-width: 760px) {
+      .topbar { padding: 0 18px; }
+      .top-meta { display: none; }
+      main { padding: 25px 15px 34px; }
+      .heading { align-items: flex-start; flex-direction: column; margin-bottom: 18px; }
+      h1 { font-size: 32px; }
+      .header-actions { align-self: stretch; }
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { order: 2; }
+      .canvas-panel { order: 1; padding: 14px 12px 11px; overflow: hidden; }
+      .room-shell { min-height: 405px; grid-template-columns: 28px minmax(0,1fr); }
+      .room { overflow-x: auto; padding: 21px 13px 17px; gap: 25px; }
+      .top-tables { min-width: 500px; }
+      .lower-layout { min-width: 500px; grid-template-columns: 165px 62px 62px 165px; gap: 12px; }
+      .canvas-foot { align-items: flex-start; flex-direction: column; gap: 7px; }
+    }
+    @media print {
+      body { background: white; }
+      .topbar, .heading, .sidebar, .canvas-toolbar, .canvas-foot { display: none !important; }
+      main { max-width: none; padding: 0; }
+      .workspace { display: block; }
+      .canvas-panel { border: 0; box-shadow: none; padding: 0; }
+      .room-shell { min-height: 0; height: 92vh; }
+      .room { padding: 5vh 4vw; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">g</span><span>gather</span></div>
+      <div class="top-meta"><span>WEDDING RECEPTION</span><strong>Seating plan</strong></div>
+    </header>
+    <main>
+      <section class="heading" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Your celebration, thoughtfully arranged</p>
+          <h1 id="page-title">Seating plan</h1>
+          <p class="subhead">Bring your people together, one table at a time.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn" id="reset-btn" type="button">Reset seats</button>
+          <button class="btn primary" id="print-btn" type="button">Print plan</button>
+        </div>
+      </section>
+      <div class="workspace">
+        <aside class="panel sidebar" aria-label="Guest affiliations">
+          <div class="panel-head">
+            <div class="panel-head-row"><h2 class="panel-title">Affiliation groups</h2><span class="guest-total" id="guest-total">0 guests</span></div>
+          </div>
+          <button class="import-toggle" id="import-toggle" type="button" aria-expanded="true" aria-controls="import-box">
+            <span>Paste guest list</span><span class="chevron" aria-hidden="true">âŒƒ</span>
+          </button>
+          <div class="import-box" id="import-box">
+            <p class="import-hint">One guest per line: name, affiliation. Example: John Doe, College</p>
+            <label class="sr-only" for="guest-input">Guest list CSV</label>
+            <textarea id="guest-input" spellcheck="false"></textarea>
+            <div class="import-actions">
+              <button class="btn primary" id="load-btn" type="button">Update guest list</button>
+              <button class="btn" id="sample-btn" type="button">Load sample</button>
+            </div>
+            <p class="import-status" id="import-status" aria-live="polite"></p>
+          </div>
+          <div class="group-search-wrap">
+            <label class="sr-only" for="group-search">Search affiliation groups</label>
+            <span class="group-search-icon" aria-hidden="true">âŒ•</span>
+            <input class="group-search" id="group-search" type="search" placeholder="Find an affiliation" autocomplete="off">
+          </div>
+          <div class="group-list" id="group-list" aria-label="Draggable groups"></div>
+          <div class="sidebar-foot">Drag a group onto any table. You can also select a group, then click a table.</div>
+        </aside>
+        <section class="panel canvas-panel" aria-label="Seating layout">
+          <div class="canvas-toolbar">
+            <div class="canvas-label"><span class="live-dot" aria-hidden="true"></span> Reception room</div>
+            <div class="occupancy" id="occupancy"><strong>0</strong> of 0 seats assigned</div>
+          </div>
+          <div class="room-shell">
+            <div class="entry-rail">ENTRANCE</div>
+            <div class="room" id="room-map">
+              <div class="top-tables" id="top-tables" aria-label="Top tables A through G"></div>
+              <div class="lower-layout">
+                <div class="table-stack" id="left-tables" aria-label="Left tables H through J"></div>
+                <div id="center-x"></div>
+                <div id="center-z"></div>
+                <div class="table-stack" id="right-tables" aria-label="Right tables K through M"></div>
+              </div>
+              <div class="map-note">Reception floor</div>
+            </div>
+          </div>
+          <div class="canvas-foot">
+            <div class="legend" id="legend" aria-label="Affiliation color key"></div>
+            <span class="save-label" id="save-label">Changes save automatically</span>
+          </div>
+        </section>
+      </div>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script>
+    (() => {
+      const STORAGE_KEY = 'gather-wedding-seating-v1';
+      const PALETTE = ['#7b9073', '#d19a64', '#8d83a8', '#d07d72', '#6f9b9a', '#c2a44f', '#aa7e8d', '#8096b0', '#87986b', '#bd8064'];
+      const TABLES = [
+        ...'ABCDEFG'.split('').map(code => ({ code, capacity: 16, orientation: 'vertical', zone: 'top' })),
+        { code: 'H', capacity: 24, orientation: 'horizontal', zone: 'left' },
+        { code: 'I', capacity: 17, orientation: 'horizontal', zone: 'left' },
+        { code: 'J', capacity: 17, orientation: 'horizontal', zone: 'left' },
+        { code: 'X', capacity: 20, orientation: 'vertical', zone: 'centerX' },
+        { code: 'Z', capacity: 20, orientation: 'vertical', zone: 'centerZ' },
+        { code: 'K', capacity: 24, orientation: 'horizontal', zone: 'right' },
+        { code: 'L', capacity: 17, orientation: 'horizontal', zone: 'right' },
+        { code: 'M', capacity: 17, orientation: 'horizontal', zone: 'right' }
+      ];
+      const sampleRows = [
+        ['Avery Chen','College'], ['Noah Chen','College'], ['Maya Patel','High School'], ['Eli Brooks','High School'],
+        ['Sofia Reyes','Family'], ['Luca Reyes','Family'], ['Nina Park','Work'], ['Owen Park','Work'],
+        ['Grace Miller','College'], ['Theo Miller','College'], ['Isla Morgan','Family'], ['Leo Morgan','Family'],
+        ['Amara Singh','Friends'], ['Finn Carter','Friends'], ['June Kim','High School'], ['Miles Kim','High School'],
+        ['Zoe Davis','Friends'], ['Caleb Davis','Friends'], ['Elena Rossi','Family'], ['Sam Rossi','Family'],
+        ['Ruby Wilson','Work'], ['Ethan Wilson','Work'], ['Lily Adams','College'], ['Jack Adams','College'],
+        ['Mila Turner','Friends'], ['Ezra Turner','Friends'], ['Ivy Clark','High School'], ['Arlo Clark','High School'],
+        ['Remy Hall','Family'], ['Ada Hall','Family'], ['Kai Bennett','Work'], ['Mae Bennett','Work']
+      ];
+      const $ = selector => document.querySelector(selector);
+      const els = {
+        groupList: $('#group-list'), groupSearch: $('#group-search'), guestInput: $('#guest-input'), guestTotal: $('#guest-total'), occupancy: $('#occupancy'),
+        legend: $('#legend'), status: $('#import-status'), toast: $('#toast'), saveLabel: $('#save-label'), importBox: $('#import-box')
+      };
+      let guests = [];
+      let selectedAffiliation = null;
+      let toastTimer;
+
+      function makeId() {
+        return globalThis.crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      }
+      function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+      }
+      function csvFields(line) {
+        const fields = [];
+        let field = '', quoted = false;
+        for (let i = 0; i < line.length; i++) {
+          const char = line[i];
+          if (char === '"' && line[i + 1] === '"' && quoted) { field += '"'; i++; }
+          else if (char === '"') quoted = !quoted;
+          else if (char === ',' && !quoted) { fields.push(field.trim()); field = ''; }
+          else field += char;
+        }
+        fields.push(field.trim());
+        return fields;
+      }
+      function parseGuestList(raw) {
+        const lines = raw.trim().replace(/^\s*\(/, '').replace(/\)\s*$/, '').split(/\r?\n|\s+\|\s+/).map(line => line.trim()).filter(Boolean);
+        if (!lines.length) return { rows: [], error: 'Paste at least one guest to make a seating plan.' };
+        const first = csvFields(lines[0]).map(value => value.toLowerCase());
+        let nameColumn = 0, affiliationColumn = 1, start = 0;
+        const nameIndex = first.findIndex(value => /^(name|guest|guest name)$/.test(value));
+        const affiliationIndex = first.findIndex(value => /^(affiliation|group|party|category)$/.test(value));
+        if (nameIndex !== -1 && affiliationIndex !== -1) {
+          nameColumn = nameIndex; affiliationColumn = affiliationIndex; start = 1;
+        }
+        const rows = [];
+        for (let i = start; i < lines.length; i++) {
+          const fields = csvFields(lines[i]);
+          if (start === 0 && fields.length >= 3 && /^\(?\s*\d+\s*\)?$/.test(fields[0])) {
+            nameColumn = 1; affiliationColumn = 2;
+          }
+          const name = (fields[nameColumn] || '').replace(/^\s*\(?\s*\d+\s*/, '').replace(/\s*\)?\s*$/, '').trim();
+          const affiliation = (fields[affiliationColumn] || '').trim();
+          if (!name || !affiliation) continue;
+          rows.push({ id: makeId(), name, affiliation, table: null });
+        }
+        if (!rows.length) return { rows: [], error: 'Couldnâ€™t find guest names and affiliations. Try: 1, John Doe, College' };
+        return { rows, error: '' };
+      }
+      function getGroups() {
+        const map = new Map();
+        for (const guest of guests) {
+          if (!map.has(guest.affiliation)) map.set(guest.affiliation, { name: guest.affiliation, total: 0, seated: 0 });
+          const group = map.get(guest.affiliation);
+          group.total++;
+          if (guest.table) group.seated++;
+        }
+        return [...map.values()].map((group, index) => ({ ...group, remaining: group.total - group.seated, color: PALETTE[index % PALETTE.length], pattern: index % 8 }));
+      }
+      function tableOccupants(code) { return guests.filter(guest => guest.table === code); }
+      function save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ guests }));
+          els.saveLabel.textContent = 'Changes save automatically';
+        } catch (_) {
+          els.saveLabel.textContent = 'Changes stay in this browser tab';
+        }
+      }
+      function loadSaved() {
+        try {
+          const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (stored && Array.isArray(stored.guests)) {
+            guests = stored.guests.filter(item => item && item.name && item.affiliation).map(item => ({ id: item.id || makeId(), name: String(item.name), affiliation: String(item.affiliation), table: TABLES.some(table => table.code === item.table) ? item.table : null }));
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+      function renderGroups() {
+        const groups = getGroups();
+        const total = guests.length;
+        const query = els.groupSearch.value.trim().toLocaleLowerCase();
+        const visibleGroups = query ? groups.filter(group => group.name.toLocaleLowerCase().includes(query)) : groups;
+        els.guestTotal.textContent = `${total} ${total === 1 ? 'guest' : 'guests'}`;
+        els.groupList.innerHTML = visibleGroups.length ? visibleGroups.map(group => `
+          <button class="group-card ${group.remaining === 0 ? 'all-seated' : ''} ${selectedAffiliation === group.name ? 'selected' : ''}" type="button" draggable="${group.remaining > 0}" data-affiliation="${escapeHTML(group.name)}" aria-label="${escapeHTML(group.name)}, ${group.remaining} unseated of ${group.total} guests. Drag onto a table or select and click a table." style="--group-color:${group.color}" data-pattern="${group.pattern}">
+            <span class="group-dot" data-pattern="${group.pattern}" aria-hidden="true"></span>
+            <span class="group-copy"><span class="group-name">${escapeHTML(group.name)}</span><span class="group-counts ${group.remaining === 0 ? 'complete' : ''}">${group.remaining === 0 ? `${group.seated} guests seated Â· All seated` : `${group.seated} seated Â· ${group.remaining} to place`}</span></span>
+            <span class="group-count" aria-hidden="true">${group.remaining === 0 ? 'âœ“' : group.remaining}</span>
+          </button>`).join('') : groups.length && query ? `<div class="empty-groups">No groups match â€œ${escapeHTML(els.groupSearch.value.trim())}â€.</div>` : '<div class="empty-groups">Your affiliation groups will appear here after you paste a guest list.</div>';
+        els.legend.innerHTML = groups.map(group => `<span class="legend-item" style="--group-color:${group.color}"><span class="legend-dot" data-pattern="${group.pattern}" aria-hidden="true"></span>${escapeHTML(group.name)}</span>`).join('');
+        els.groupList.querySelectorAll('.group-card').forEach(card => {
+          card.addEventListener('click', () => {
+            selectedAffiliation = selectedAffiliation === card.dataset.affiliation ? null : card.dataset.affiliation;
+            renderGroups();
+          });
+          card.addEventListener('dragstart', event => {
+            if (getGroups().find(group => group.name === card.dataset.affiliation)?.remaining === 0) { event.preventDefault(); return; }
+            selectedAffiliation = card.dataset.affiliation;
+            event.dataTransfer.setData('text/plain', card.dataset.affiliation);
+            event.dataTransfer.effectAllowed = 'move';
+            card.classList.add('dragging');
+          });
+          card.addEventListener('dragend', () => card.classList.remove('dragging'));
+        });
+      }
+      function seatMarkup(table, guest, index, groupStyles) {
+        const group = guest ? groupStyles.get(guest.affiliation) : null;
+        const seat = `<button class="seat ${guest ? 'occupied' : ''}" type="button" ${guest ? `style="--seat-color:${group.color}" data-pattern="${group.pattern}" title="${escapeHTML(guest.affiliation)} â€” click to unseat" aria-label="${escapeHTML(guest.affiliation)} guest at table ${table.code}; click to unseat"` : `title="Empty seat at table ${table.code}" aria-label="Empty seat at table ${table.code}"`} data-seat-table="${table.code}" data-seat-guest="${guest?.id || ''}"></button>`;
+        if (table.orientation === 'vertical') {
+          const side = index % 2 === 0 ? 1 : 3;
+          const row = Math.floor(index / 2) + 1;
+          return `<span style="grid-column:${side};grid-row:${row};display:grid;place-items:center">${seat}</span>`;
+        }
+        const topCount = Math.ceil(table.capacity / 2);
+        const side = index < topCount ? 1 : 3;
+        const col = index < topCount ? index + 1 : index - topCount + 1;
+        return `<span style="grid-column:${col};grid-row:${side};display:grid;place-items:center">${seat}</span>`;
+      }
+      function renderTable(table, groupStyles) {
+        const occupants = tableOccupants(table.code);
+        const allSeats = Array.from({ length: table.capacity }, (_, index) => seatMarkup(table, occupants[index] || null, index, groupStyles)).join('');
+        const columns = table.orientation === 'horizontal' ? `repeat(${Math.ceil(table.capacity / 2)},1fr)` : '11px 1fr 11px';
+        const rows = table.orientation === 'vertical' ? `repeat(${table.capacity / 2},1fr)` : '8px 1fr 8px';
+        const resetControl = occupants.length ? `<button class="table-reset" type="button" data-reset-table="${table.code}" title="Clear table ${table.code}" aria-label="Clear all guests from table ${table.code}">Ã—</button>` : '';
+        return `<div class="table-unit ${table.orientation}" data-table="${table.code}" role="group" aria-label="Table ${table.code}, ${occupants.length} of ${table.capacity} seats occupied">
+          <span class="table-name">${table.code}</span>
+          ${resetControl}
+          <div class="table-layout" style="grid-template-columns:${columns};grid-template-rows:${rows}"><div class="table-body" aria-hidden="true"></div>${allSeats}<span class="table-capacity">${occupants.length} / ${table.capacity}</span></div>
+        </div>`;
+      }
+      function renderTables() {
+        const groupStyles = new Map(getGroups().map(group => [group.name, group]));
+        const byZone = zone => TABLES.filter(table => table.zone === zone).map(table => renderTable(table, groupStyles)).join('');
+        $('#top-tables').innerHTML = byZone('top');
+        $('#left-tables').innerHTML = byZone('left');
+        $('#center-x').innerHTML = byZone('centerX');
+        $('#center-z').innerHTML = byZone('centerZ');
+        $('#right-tables').innerHTML = byZone('right');
+        document.querySelectorAll('.table-unit').forEach(unit => {
+          unit.querySelector('.table-reset')?.addEventListener('click', event => {
+            event.stopPropagation();
+            clearTable(unit.dataset.table);
+          });
+          unit.addEventListener('dragover', event => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; unit.classList.add('drop-ready'); });
+          unit.addEventListener('dragleave', event => { if (!unit.contains(event.relatedTarget)) unit.classList.remove('drop-ready'); });
+          unit.addEventListener('drop', event => {
+            event.preventDefault(); unit.classList.remove('drop-ready');
+            const affiliation = event.dataTransfer.getData('text/plain') || selectedAffiliation;
+            if (affiliation) assignGroup(affiliation, unit.dataset.table);
+          });
+          unit.addEventListener('click', event => {
+            const seat = event.target.closest('[data-seat-guest]');
+            if (seat?.dataset.seatGuest) { unseatGuest(seat.dataset.seatGuest); event.stopPropagation(); return; }
+            if (selectedAffiliation) assignGroup(selectedAffiliation, unit.dataset.table);
+          });
+        });
+      }
+      function renderSummary() {
+        const capacity = TABLES.reduce((sum, table) => sum + table.capacity, 0);
+        const seated = guests.filter(guest => guest.table).length;
+        els.occupancy.innerHTML = `<strong>${seated}</strong> of ${capacity} seats assigned`;
+      }
+      function render() { renderGroups(); renderTables(); renderSummary(); save(); }
+      function showToast(message) {
+        els.toast.textContent = message;
+        els.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2400);
+      }
+      function assignGroup(affiliation, tableCode) {
+        const table = TABLES.find(item => item.code === tableCode);
+        if (!table) return;
+        const occupants = tableOccupants(tableCode).length;
+        const space = table.capacity - occupants;
+        const unseated = guests.filter(guest => guest.affiliation === affiliation && !guest.table);
+        if (!unseated.length) { showToast(`${affiliation} has no unseated guests.`); return; }
+        if (!space) { showToast(`Table ${tableCode} is full. Choose a table with open seats.`); return; }
+        const placed = unseated.slice(0, space);
+        const ids = new Set(placed.map(guest => guest.id));
+        guests = guests.map(guest => ids.has(guest.id) ? { ...guest, table: tableCode } : guest);
+        selectedAffiliation = unseated.length > placed.length ? affiliation : null;
+        render();
+        const remainder = unseated.length - placed.length;
+        showToast(remainder ? `${placed.length} ${affiliation} guests seated at ${tableCode}; ${remainder} still to place.` : `${placed.length} ${placed.length === 1 ? 'guest' : 'guests'} seated at table ${tableCode}.`);
+        const unit = document.querySelector(`[data-table="${tableCode}"]`);
+        unit?.classList.add('just-filled');
+        setTimeout(() => unit?.classList.remove('just-filled'), 800);
+      }
+      function unseatGuest(id) {
+        const guest = guests.find(item => item.id === id);
+        if (!guest) return;
+        guests = guests.map(item => item.id === id ? { ...item, table: null } : item);
+        selectedAffiliation = guest.affiliation;
+        render();
+        showToast(`${guest.affiliation} guest moved back to the group list.`);
+      }
+      function clearTable(tableCode) {
+        const count = tableOccupants(tableCode).length;
+        if (!count) return;
+        guests = guests.map(guest => guest.table === tableCode ? { ...guest, table: null } : guest);
+        selectedAffiliation = null;
+        render();
+        showToast(`Cleared table ${tableCode}; ${count} ${count === 1 ? 'guest is' : 'guests are'} back in their groups.`);
+      }
+      function updateGuestList() {
+        const result = parseGuestList(els.guestInput.value);
+        if (result.error) { els.status.textContent = result.error; els.status.style.color = '#a35d4f'; return; }
+        guests = result.rows;
+        selectedAffiliation = null;
+        els.status.style.color = 'var(--green-dark)';
+        els.status.textContent = `Added ${result.rows.length} guests across ${new Set(result.rows.map(guest => guest.affiliation)).size} groups.`;
+        render();
+        showToast('Guest list updated. Drag a group onto a table to begin.');
+      }
+      function rowsToText(rows) { return rows.map(([name, affiliation]) => `${name}, ${affiliation}`).join('\n'); }
+      function loadSample() {
+        els.guestInput.value = rowsToText(sampleRows);
+        els.status.textContent = '';
+        updateGuestList();
+      }
+
+      $('#load-btn').addEventListener('click', updateGuestList);
+      els.groupSearch.addEventListener('input', renderGroups);
+      $('#sample-btn').addEventListener('click', loadSample);
+      $('#print-btn').addEventListener('click', () => window.print());
+      $('#reset-btn').addEventListener('click', () => {
+        const seated = guests.filter(guest => guest.table).length;
+        if (!seated) { showToast('No seats to reset yet.'); return; }
+        guests = guests.map(guest => ({ ...guest, table: null }));
+        selectedAffiliation = null;
+        render();
+        showToast('All guests moved back to their affiliation groups.');
+      });
+      $('#import-toggle').addEventListener('click', event => {
+        const button = event.currentTarget;
+        const expanded = button.getAttribute('aria-expanded') === 'true';
+        button.setAttribute('aria-expanded', String(!expanded));
+        els.importBox.hidden = expanded;
+      });
+
+      if (loadSaved()) {
+        els.guestInput.value = rowsToText(guests.map(guest => [guest.name, guest.affiliation]));
+      } else {
+        els.guestInput.value = rowsToText(sampleRows);
+        guests = sampleRows.map(([name, affiliation]) => ({ id: makeId(), name, affiliation, table: null }));
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
+
