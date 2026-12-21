@@ -623,7 +623,7 @@
       }
       function saveVersion(name) {
         const cleanName = name.trim();
-        if (!cleanName) { els.versionName.focus(); return; }
+        if (!cleanName) { showToast('Enter a version name before saving.'); els.versionName.focus(); return; }
         const version = {
           id: makeId(),
           name: cleanName,
