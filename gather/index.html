@@ -35,7 +35,7 @@
     .eyebrow { margin: 0 0 7px; color: #85877f; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; }
     h1 { margin: 0; font: 400 37px/1.12 Georgia, "Times New Roman", serif; letter-spacing: -.8px; }
     .subhead { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
-    .header-actions { display: flex; gap: 9px; align-items: center; }
+    .header-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; align-items: center; }
     .btn { border: 1px solid #dcded6; background: transparent; color: #494e47; border-radius: 6px; padding: 10px 14px; font-size: 12px; font-weight: 600; transition: .16s ease; }
     .btn:hover { border-color: #aab3a6; background: #f9f8f4; }
     .btn.primary { color: white; background: var(--green); border-color: var(--green); }
@@ -135,6 +135,31 @@
     .save-label { white-space: nowrap; }
     .toast { position: fixed; right: 28px; bottom: 26px; z-index: 10; max-width: min(360px, calc(100vw - 40px)); padding: 11px 15px; transform: translateY(10px); border: 1px solid #d7ddd3; border-radius: 6px; color: #455646; background: #fbfdf8; box-shadow: 0 8px 26px #28372920; opacity: 0; pointer-events: none; font-size: 12px; transition: .2s ease; }
     .toast.show { transform: translateY(0); opacity: 1; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 20; padding: 20px; display: grid; place-items: center; background: rgba(28,31,27,.46); backdrop-filter: blur(3px); }
+    .modal-backdrop[hidden] { display: none; }
+    .version-dialog { width: min(680px, 100%); max-height: min(760px, calc(100vh - 40px)); overflow: hidden; display: flex; flex-direction: column; border: 1px solid #e7e5de; border-radius: 10px; background: var(--paper); box-shadow: 0 24px 70px #161b1540; }
+    .version-dialog-head { padding: 20px 23px 16px; display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #eeede7; }
+    .version-dialog-head h2 { margin: 0; font: 400 25px/1.15 Georgia, serif; }
+    .version-dialog-head p { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
+    .modal-close { width: 30px; height: 30px; border: 1px solid #e7e5de; border-radius: 50%; color: #60655d; background: white; font-size: 17px; line-height: 1; }
+    .modal-close:hover { background: #f6f4ef; }
+    .version-dialog-body { min-height: 0; overflow-y: auto; padding: 18px 23px 22px; }
+    .version-save-form { padding: 15px; border: 1px solid #e8e6df; border-radius: 7px; background: #fbfaf6; }
+    .version-save-form label { display: block; margin-bottom: 7px; color: #555a52; font-size: 11px; font-weight: 700; }
+    .version-save-row { display: flex; gap: 8px; }
+    .version-name-input { min-width: 0; flex: 1; height: 38px; padding: 0 11px; border: 1px solid #deded6; border-radius: 5px; color: var(--ink); background: white; font-size: 12px; outline: none; }
+    .version-name-input:focus { border-color: #9eae9d; box-shadow: 0 0 0 3px #526b5714; }
+    .version-parent-note { margin: 8px 0 0; color: #85877f; font-size: 10px; line-height: 1.45; }
+    .version-history-head { margin: 22px 0 9px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .version-history-head h3 { margin: 0; font-size: 12px; }
+    .version-history-head span { color: #92948c; font-size: 10px; }
+    .version-list { display: grid; gap: 8px; }
+    .version-entry { padding: 12px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: center; border: 1px solid #eeede7; border-radius: 6px; background: white; }
+    .version-entry.current { border-color: #afc4aa; background: #f5f8f2; }
+    .version-entry-name { overflow-wrap: anywhere; color: #3c403b; font-size: 12px; font-weight: 700; }
+    .version-entry-meta { margin-top: 4px; color: #85877f; font-size: 10px; line-height: 1.45; }
+    .version-entry-tag { display: inline-block; margin: 0 0 0 6px; padding: 2px 5px; border-radius: 3px; color: #4f6b50; background: #e7f0e4; font-size: 8px; font-weight: 750; letter-spacing: .4px; text-transform: uppercase; vertical-align: 1px; }
+    .version-empty { padding: 17px 10px; border: 1px dashed #deded6; border-radius: 6px; color: #85877f; font-size: 11px; line-height: 1.5; text-align: center; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     @media (max-width: 1100px) {
       main { padding: 28px 24px 38px; }
@@ -187,6 +212,8 @@
           <p class="subhead">Bring your people together, one table at a time.</p>
         </div>
         <div class="header-actions">
+          <button class="btn" id="versions-btn" type="button">Versions <span id="version-count">0</span></button>
+          <button class="btn primary" id="save-version-open" type="button">Save version</button>
           <button class="btn" id="reset-btn" type="button">Reset seats</button>
           <button class="btn primary" id="print-btn" type="button">Print plan</button>
         </div>
@@ -243,12 +270,36 @@
       </div>
     </main>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="modal-backdrop" id="version-modal" hidden>
+      <section class="version-dialog" role="dialog" aria-modal="true" aria-labelledby="version-dialog-title" aria-describedby="version-dialog-description">
+        <header class="version-dialog-head">
+          <div>
+            <h2 id="version-dialog-title">Plan versions</h2>
+          <p id="version-dialog-description">Save immutable snapshots and branch from any saved plan. History stays in this browser.</p>
+          </div>
+          <button class="modal-close" id="version-modal-close" type="button" aria-label="Close version control">×</button>
+        </header>
+        <div class="version-dialog-body">
+          <form class="version-save-form" id="version-save-form">
+            <label for="version-name">Name this version</label>
+            <div class="version-save-row">
+              <input class="version-name-input" id="version-name" name="versionName" type="text" maxlength="80" placeholder="For example: First seating draft" required>
+              <button class="btn primary" type="submit">Save snapshot</button>
+            </div>
+            <p class="version-parent-note" id="version-parent-note">This will be a root version with no parent.</p>
+          </form>
+          <div class="version-history-head"><h3>Saved versions</h3><span id="version-history-count">0 snapshots</span></div>
+          <div class="version-list" id="version-list"></div>
+        </div>
+      </section>
+    </div>
   </div>
   <script>
     (() => {
       const STORAGE_KEY = 'gather-wedding-seating-v1';
+      const VERSION_STORAGE_KEY = 'gather-wedding-seating-versions-v1';
       const PALETTE = ['#7b9073', '#d19a64', '#8d83a8', '#d07d72', '#6f9b9a', '#c2a44f', '#aa7e8d', '#8096b0', '#87986b', '#bd8064'];
-      const TABLES = [
+      const DEFAULT_TABLES = [
         ...'ABCDEFG'.split('').map(code => ({ code, capacity: 16, orientation: 'vertical', zone: 'top' })),
         { code: 'H', capacity: 24, orientation: 'horizontal', zone: 'left' },
         { code: 'I', capacity: 17, orientation: 'horizontal', zone: 'left' },
@@ -259,6 +310,7 @@
         { code: 'L', capacity: 17, orientation: 'horizontal', zone: 'right' },
         { code: 'M', capacity: 17, orientation: 'horizontal', zone: 'right' }
       ];
+      let TABLES = DEFAULT_TABLES.map(table => ({ ...table }));
       const sampleRows = [
         ['Avery Chen','College'], ['Noah Chen','College'], ['Maya Patel','High School'], ['Eli Brooks','High School'],
         ['Sofia Reyes','Family'], ['Luca Reyes','Family'], ['Nina Park','Work'], ['Owen Park','Work'],
@@ -272,14 +324,28 @@
       const $ = selector => document.querySelector(selector);
       const els = {
         groupList: $('#group-list'), groupSearch: $('#group-search'), guestInput: $('#guest-input'), guestTotal: $('#guest-total'), occupancy: $('#occupancy'),
-        legend: $('#legend'), status: $('#import-status'), toast: $('#toast'), saveLabel: $('#save-label'), importBox: $('#import-box')
+        legend: $('#legend'), status: $('#import-status'), toast: $('#toast'), saveLabel: $('#save-label'), importBox: $('#import-box'),
+        versionModal: $('#version-modal'), versionList: $('#version-list'), versionCount: $('#version-count'), versionHistoryCount: $('#version-history-count'),
+        versionParentNote: $('#version-parent-note'), versionName: $('#version-name'), versionSaveForm: $('#version-save-form')
       };
       let guests = [];
       let selectedAffiliation = null;
+      let versions = [];
+      let activeVersionId = null;
+      let lastVersionTrigger = null;
       let toastTimer;
 
       function makeId() {
         return globalThis.crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      }
+      function cloneGuests(source = guests) { return source.map(guest => ({ ...guest })); }
+      function cloneTables(source = TABLES) { return source.map(table => ({ ...table })); }
+      function normalizeTableLayout(candidate) {
+        if (!Array.isArray(candidate) || candidate.length !== DEFAULT_TABLES.length) return cloneTables(DEFAULT_TABLES);
+        const expected = new Set(DEFAULT_TABLES.map(table => table.code));
+        if (candidate.some(table => !table || !expected.has(table.code) || !Number.isInteger(Number(table.capacity)) || Number(table.capacity) < 1 || !['vertical', 'horizontal'].includes(table.orientation) || typeof table.zone !== 'string')) return cloneTables(DEFAULT_TABLES);
+        if (new Set(candidate.map(table => table.code)).size !== expected.size) return cloneTables(DEFAULT_TABLES);
+        return candidate.map(table => ({ code: String(table.code), capacity: Number(table.capacity), orientation: table.orientation, zone: String(table.zone) }));
       }
       function escapeHTML(value) {
         return String(value).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
@@ -334,7 +400,7 @@
       function tableOccupants(code) { return guests.filter(guest => guest.table === code); }
       function save() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({ guests }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ guests, tables: TABLES, activeVersionId }));
           els.saveLabel.textContent = 'Changes save automatically';
         } catch (_) {
           els.saveLabel.textContent = 'Changes stay in this browser tab';
@@ -344,11 +410,37 @@
         try {
           const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
           if (stored && Array.isArray(stored.guests)) {
+            TABLES = normalizeTableLayout(stored.tables);
             guests = stored.guests.filter(item => item && item.name && item.affiliation).map(item => ({ id: item.id || makeId(), name: String(item.name), affiliation: String(item.affiliation), table: TABLES.some(table => table.code === item.table) ? item.table : null }));
+            activeVersionId = versions.some(version => version.id === stored.activeVersionId) ? stored.activeVersionId : null;
             return true;
           }
         } catch (_) {}
         return false;
+      }
+      function loadVersionHistory() {
+        try {
+          const stored = JSON.parse(localStorage.getItem(VERSION_STORAGE_KEY));
+          if (!Array.isArray(stored)) return;
+          versions = stored.filter(version => version && version.id && String(version.name || '').trim() && Array.isArray(version.guests)).map(version => {
+            const tables = normalizeTableLayout(version.tables);
+            return {
+              id: String(version.id),
+              name: String(version.name).trim(),
+              createdAt: version.createdAt || new Date().toISOString(),
+              parentId: version.parentId ? String(version.parentId) : null,
+              guests: version.guests.filter(guest => guest && guest.name && guest.affiliation).map(guest => ({
+                id: guest.id || makeId(), name: String(guest.name), affiliation: String(guest.affiliation),
+                table: tables.some(table => table.code === guest.table) ? guest.table : null
+              })),
+              tables
+            };
+          });
+        } catch (_) { versions = []; }
+      }
+      function persistVersionHistory() {
+        try { localStorage.setItem(VERSION_STORAGE_KEY, JSON.stringify(versions)); return true; }
+        catch (_) { return false; }
       }
       function renderGroups() {
         const groups = getGroups();
@@ -493,8 +585,93 @@
         els.status.textContent = '';
         updateGuestList();
       }
+      function formatVersionDate(value) {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return 'Date unavailable';
+        return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+      }
+      function renderVersionControl() {
+        const activeVersion = versions.find(version => version.id === activeVersionId);
+        els.versionCount.textContent = String(versions.length);
+        els.versionHistoryCount.textContent = `${versions.length} ${versions.length === 1 ? 'snapshot' : 'snapshots'}`;
+        els.versionParentNote.textContent = activeVersion
+          ? `Next save will be a child of “${activeVersion.name}”. The save date is recorded automatically.`
+          : 'No version is loaded. The next save will be a root version with no parent.';
+        const newestFirst = [...versions].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        els.versionList.innerHTML = newestFirst.length ? newestFirst.map(version => {
+          const parent = versions.find(item => item.id === version.parentId);
+          const parentLabel = parent ? `Parent: ${escapeHTML(parent.name)}` : 'Root version · no parent';
+          const currentTag = version.id === activeVersionId ? '<span class="version-entry-tag">Loaded base</span>' : '';
+          return `<article class="version-entry ${version.id === activeVersionId ? 'current' : ''}">
+            <div><div class="version-entry-name">${escapeHTML(version.name)}${currentTag}</div><div class="version-entry-meta">Saved ${escapeHTML(formatVersionDate(version.createdAt))}<br>${parentLabel}</div></div>
+            <button class="btn load-version-btn" type="button" data-version-id="${escapeHTML(version.id)}">Load</button>
+          </article>`;
+        }).join('') : '<div class="version-empty">No saved versions yet. Name the current plan above to create the first root version.</div>';
+        els.versionList.querySelectorAll('.load-version-btn').forEach(button => {
+          button.addEventListener('click', () => loadVersion(button.dataset.versionId));
+        });
+      }
+      function openVersionControl(trigger) {
+        lastVersionTrigger = trigger;
+        renderVersionControl();
+        els.versionModal.hidden = false;
+        els.versionName.focus();
+      }
+      function closeVersionControl() {
+        els.versionModal.hidden = true;
+        lastVersionTrigger?.focus();
+      }
+      function saveVersion(name) {
+        const cleanName = name.trim();
+        if (!cleanName) { els.versionName.focus(); return; }
+        const version = {
+          id: makeId(),
+          name: cleanName,
+          createdAt: new Date().toISOString(),
+          parentId: activeVersionId,
+          guests: cloneGuests(),
+          tables: cloneTables()
+        };
+        versions = [...versions, version];
+        const previousActiveVersionId = activeVersionId;
+        activeVersionId = version.id;
+        if (!persistVersionHistory()) {
+          versions = versions.filter(item => item.id !== version.id);
+          activeVersionId = previousActiveVersionId;
+          showToast('Could not save this version in browser storage.');
+          return;
+        }
+        render();
+        renderVersionControl();
+        els.versionName.value = '';
+        showToast(`Saved “${cleanName}”. Future saves will be its children.`);
+      }
+      function loadVersion(versionId) {
+        const version = versions.find(item => item.id === versionId);
+        if (!version) return;
+        const confirmed = window.confirm(`Load “${version.name}” and replace the current working plan? Saved versions will remain unchanged.`);
+        if (!confirmed) return;
+        guests = cloneGuests(version.guests);
+        TABLES = cloneTables(version.tables);
+        activeVersionId = version.id;
+        els.guestInput.value = rowsToText(guests.map(guest => [guest.name, guest.affiliation]));
+        els.status.textContent = `Loaded “${version.name}”. New saves will be child versions.`;
+        els.status.style.color = 'var(--green-dark)';
+        render();
+        closeVersionControl();
+        showToast(`Loaded “${version.name}”. Save changes as a new child version.`);
+      }
 
       $('#load-btn').addEventListener('click', updateGuestList);
+      $('#versions-btn').addEventListener('click', event => openVersionControl(event.currentTarget));
+      $('#save-version-open').addEventListener('click', event => openVersionControl(event.currentTarget));
+      $('#version-modal-close').addEventListener('click', closeVersionControl);
+      els.versionModal.addEventListener('click', event => { if (event.target === els.versionModal) closeVersionControl(); });
+      document.addEventListener('keydown', event => { if (event.key === 'Escape' && !els.versionModal.hidden) closeVersionControl(); });
+      els.versionSaveForm.addEventListener('submit', event => {
+        event.preventDefault();
+        saveVersion(els.versionName.value);
+      });
       els.groupSearch.addEventListener('input', renderGroups);
       $('#sample-btn').addEventListener('click', loadSample);
       $('#print-btn').addEventListener('click', () => window.print());
@@ -513,6 +690,7 @@
         els.importBox.hidden = expanded;
       });
 
+      loadVersionHistory();
       if (loadSaved()) {
         els.guestInput.value = rowsToText(guests.map(guest => [guest.name, guest.affiliation]));
       } else {
@@ -520,6 +698,7 @@
         guests = sampleRows.map(([name, affiliation]) => ({ id: makeId(), name, affiliation, table: null }));
       }
       render();
+      renderVersionControl();
     })();
   </script>
 </body>
