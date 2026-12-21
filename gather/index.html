@@ -128,6 +128,23 @@
     .seat-tooltip { position: fixed; z-index: 30; max-width: min(300px, calc(100vw - 24px)); padding: 8px 11px; border: 1px solid #4b5847; border-radius: 4px; color: #fff; background: #30392f; box-shadow: 0 5px 16px #10140f35; opacity: 0; pointer-events: none; font-size: 12px; line-height: 1.35; transition: opacity .07s ease; }
     .seat-tooltip.visible { opacity: 1; }
     .seat-tooltip[hidden] { display: none; }
+    .seat-picker { position: fixed; z-index: 40; width: min(300px, calc(100vw - 24px)); max-height: min(390px, calc(100vh - 24px)); overflow: hidden; border: 1px solid #dcded6; border-radius: 8px; background: var(--paper); box-shadow: 0 14px 38px #1c251b30; }
+    .seat-picker[hidden] { display: none; }
+    .seat-picker-head { padding: 11px 12px 9px; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; border-bottom: 1px solid #eeede7; }
+    .seat-picker-heading { display: block; color: #343a33; font-size: 13px; font-weight: 700; }
+    .seat-picker-context { display: block; margin-top: 3px; color: #777b73; font-size: 10px; line-height: 1.35; }
+    .seat-picker-close { width: 26px; height: 26px; flex: 0 0 auto; border: 1px solid #e7e5de; border-radius: 50%; color: #60655d; background: white; font-size: 16px; line-height: 1; }
+    .seat-picker-search-wrap { padding: 9px 10px; border-bottom: 1px solid #eeede7; }
+    .seat-picker-search { width: 100%; height: 35px; padding: 0 9px; border: 1px solid #deded6; border-radius: 5px; color: #41463f; background: white; font: inherit; font-size: 12px; outline: none; }
+    .seat-picker-search:focus { border-color: #9eae9d; box-shadow: 0 0 0 3px #526b5714; }
+    .seat-picker-options { max-height: 250px; overflow-y: auto; padding: 5px; }
+    .seat-picker-option { width: 100%; min-height: 36px; padding: 8px 9px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 0; border-radius: 4px; color: #343a33; background: white; font-size: 12px; text-align: left; }
+    .seat-picker-option:hover:not(:disabled), .seat-picker-option:focus-visible { outline: none; background: #f0f4ed; }
+    .seat-picker-option.vacate { border-bottom: 1px solid #eeede7; border-radius: 0; color: #9a5d50; font-weight: 700; }
+    .seat-picker-option.vacate:hover:not(:disabled) { background: #fff4ef; }
+    .seat-picker-option:disabled { color: #a4a69f; cursor: default; }
+    .seat-picker-option-hint { color: #8b8d85; font-size: 10px; font-weight: 500; }
+    .seat-picker-empty { padding: 13px 10px; color: #85877f; font-size: 11px; line-height: 1.45; text-align: center; }
     .modal-backdrop { position: fixed; inset: 0; z-index: 20; padding: 20px; display: grid; place-items: center; background: rgba(28,31,27,.46); backdrop-filter: blur(3px); }
     .modal-backdrop[hidden] { display: none; }
     .version-dialog { width: min(680px, 100%); max-height: min(760px, calc(100vh - 40px)); overflow: hidden; display: flex; flex-direction: column; border: 1px solid #e7e5de; border-radius: 10px; background: var(--paper); box-shadow: 0 24px 70px #161b1540; }
@@ -264,6 +281,14 @@
     </main>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="seat-tooltip" id="seat-tooltip" role="tooltip" aria-hidden="true" hidden></div>
+    <section class="seat-picker" id="seat-picker" role="dialog" aria-label="Choose a member for this seat" hidden>
+      <header class="seat-picker-head">
+        <div><span class="seat-picker-heading" id="seat-picker-heading">Seat member</span><span class="seat-picker-context" id="seat-picker-context"></span></div>
+        <button class="seat-picker-close" id="seat-picker-close" type="button" aria-label="Close seat member picker">×</button>
+      </header>
+      <div class="seat-picker-search-wrap"><label class="sr-only" for="seat-picker-search">Search unseated group members</label><input class="seat-picker-search" id="seat-picker-search" type="search" placeholder="Search group members" autocomplete="off"></div>
+      <div class="seat-picker-options" id="seat-picker-options"></div>
+    </section>
     <div class="modal-backdrop" id="version-modal" hidden>
       <section class="version-dialog" role="dialog" aria-modal="true" aria-labelledby="version-dialog-title" aria-describedby="version-dialog-description">
         <header class="version-dialog-head">
@@ -320,10 +345,13 @@
         groupList: $('#group-list'), groupSearch: $('#group-search'), guestInput: $('#guest-input'), guestTotal: $('#guest-total'), occupancy: $('#occupancy'),
         legend: $('#legend'), status: $('#import-status'), toast: $('#toast'), saveLabel: $('#save-label'), importBox: $('#import-box'),
         versionModal: $('#version-modal'), versionList: $('#version-list'), versionCount: $('#version-count'), versionHistoryCount: $('#version-history-count'),
-        versionParentNote: $('#version-parent-note'), versionName: $('#version-name'), versionSaveForm: $('#version-save-form'), tooltip: $('#seat-tooltip')
+        versionParentNote: $('#version-parent-note'), versionName: $('#version-name'), versionSaveForm: $('#version-save-form'), tooltip: $('#seat-tooltip'),
+        seatPicker: $('#seat-picker'), seatPickerHeading: $('#seat-picker-heading'), seatPickerContext: $('#seat-picker-context'),
+        seatPickerSearch: $('#seat-picker-search'), seatPickerOptions: $('#seat-picker-options')
       };
       let guests = [];
       let selectedAffiliation = null;
+      let activeSeat = null;
       let versions = [];
       let activeVersionId = null;
       let lastVersionTrigger = null;
@@ -525,10 +553,99 @@
           });
           unit.addEventListener('click', event => {
             const seat = event.target.closest('[data-seat-guest]');
-            if (seat?.dataset.seatGuest) { unseatGuest(seat.dataset.seatGuest); event.stopPropagation(); return; }
+            if (seat) { openSeatPicker(seat); event.stopPropagation(); return; }
             if (selectedAffiliation) assignGroup(selectedAffiliation, unit.dataset.table);
           });
         });
+      }
+      function positionSeatPicker(anchor) {
+        const rect = anchor.getBoundingClientRect();
+        const width = els.seatPicker.offsetWidth;
+        const height = els.seatPicker.offsetHeight;
+        let left = rect.right + 8;
+        if (left + width > window.innerWidth - 8) left = rect.left - width - 8;
+        left = Math.max(8, Math.min(window.innerWidth - width - 8, left));
+        let top = rect.top;
+        if (top + height > window.innerHeight - 8) top = rect.bottom - height;
+        top = Math.max(8, Math.min(window.innerHeight - height - 8, top));
+        els.seatPicker.style.left = `${left}px`;
+        els.seatPicker.style.top = `${top}px`;
+      }
+      function renderSeatPickerOptions() {
+        if (!activeSeat) return;
+        const currentGuest = activeSeat.guestId ? guests.find(guest => guest.id === activeSeat.guestId) : null;
+        const query = els.seatPickerSearch.value.trim().toLocaleLowerCase();
+        const unseated = activeSeat.groupName
+          ? guests.filter(guest => !guest.table && guest.affiliation === activeSeat.groupName && guest.name.toLocaleLowerCase().includes(query))
+            .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
+          : [];
+        const vacate = `<button class="seat-picker-option vacate" type="button" data-seat-action="vacate" ${currentGuest ? '' : 'disabled'}><span>Vacate seat</span><span class="seat-picker-option-hint">Return member to group</span></button>`;
+        let choices = '';
+        if (!activeSeat.groupName) {
+          choices = '<div class="seat-picker-empty">Select an affiliation group first, then choose a member from that group.</div>';
+        } else if (unseated.length) {
+          choices = unseated.map(guest => `<button class="seat-picker-option" type="button" data-seat-member="${escapeHTML(guest.id)}"><span>${escapeHTML(guest.name)}</span></button>`).join('');
+        } else {
+          choices = `<div class="seat-picker-empty">${query ? 'No unseated group members match that search.' : `No unseated members in ${escapeHTML(activeSeat.groupName)}.`}</div>`;
+        }
+        els.seatPickerOptions.innerHTML = vacate + choices;
+        els.seatPickerOptions.querySelector('[data-seat-action="vacate"]')?.addEventListener('click', vacateActiveSeat);
+        els.seatPickerOptions.querySelectorAll('[data-seat-member]').forEach(button => {
+          button.addEventListener('click', () => assignMemberToSeat(button.dataset.seatMember));
+        });
+      }
+      function openSeatPicker(seatButton) {
+        hideSeatTooltip();
+        const guestId = seatButton.dataset.seatGuest || null;
+        const currentGuest = guestId ? guests.find(guest => guest.id === guestId) : null;
+        const groupName = selectedAffiliation || currentGuest?.affiliation || null;
+        activeSeat = { tableCode: seatButton.dataset.seatTable, guestId, groupName, returnButton: seatButton };
+        els.seatPickerHeading.textContent = `Seat at table ${activeSeat.tableCode}`;
+        els.seatPickerContext.textContent = groupName ? `Choose an unseated member from ${groupName}.` : 'Select an affiliation group to choose a member.';
+        els.seatPickerSearch.value = '';
+        renderSeatPickerOptions();
+        els.seatPicker.hidden = false;
+        positionSeatPicker(seatButton);
+        els.seatPickerSearch.focus();
+      }
+      function closeSeatPicker(restoreFocus = true) {
+        const returnButton = activeSeat?.returnButton;
+        els.seatPicker.hidden = true;
+        activeSeat = null;
+        if (restoreFocus && returnButton?.isConnected) returnButton.focus();
+      }
+      function focusSeat(tableCode, guestId = '') {
+        const unit = document.querySelector(`.table-unit[data-table="${tableCode}"]`);
+        const button = [...(unit?.querySelectorAll('.seat') || [])].find(seat => seat.dataset.seatGuest === guestId);
+        button?.focus();
+      }
+      function vacateActiveSeat() {
+        if (!activeSeat?.guestId) return;
+        const { tableCode, guestId } = activeSeat;
+        const guest = guests.find(item => item.id === guestId);
+        if (!guest) return;
+        guests = guests.map(item => item.id === guestId ? { ...item, table: null } : item);
+        selectedAffiliation = guest.affiliation;
+        render();
+        closeSeatPicker(false);
+        focusSeat(tableCode, '');
+        showToast(`${guest.name} moved back to ${guest.affiliation}.`);
+      }
+      function assignMemberToSeat(guestId) {
+        if (!activeSeat) return;
+        const { tableCode, guestId: previousGuestId, groupName } = activeSeat;
+        const guest = guests.find(item => item.id === guestId && !item.table && item.affiliation === groupName);
+        if (!guest) return;
+        guests = guests.map(item => {
+          if (item.id === previousGuestId) return { ...item, table: null };
+          if (item.id === guestId) return { ...item, table: tableCode };
+          return item;
+        });
+        selectedAffiliation = groupName;
+        render();
+        closeSeatPicker(false);
+        focusSeat(tableCode, guestId);
+        showToast(`${guest.name} seated at table ${tableCode}.`);
       }
       function hideSeatTooltip() {
         clearTimeout(tooltipTimer);
@@ -608,14 +725,6 @@
         const unit = document.querySelector(`[data-table="${tableCode}"]`);
         unit?.classList.add('just-filled');
         setTimeout(() => unit?.classList.remove('just-filled'), 800);
-      }
-      function unseatGuest(id) {
-        const guest = guests.find(item => item.id === id);
-        if (!guest) return;
-        guests = guests.map(item => item.id === id ? { ...item, table: null } : item);
-        selectedAffiliation = guest.affiliation;
-        render();
-        showToast(`${guest.affiliation} guest moved back to the group list.`);
       }
       function clearTable(tableCode) {
         const count = tableOccupants(tableCode).length;
@@ -723,7 +832,23 @@
       $('#save-version-open').addEventListener('click', event => openVersionControl(event.currentTarget));
       $('#version-modal-close').addEventListener('click', closeVersionControl);
       els.versionModal.addEventListener('click', event => { if (event.target === els.versionModal) closeVersionControl(); });
-      document.addEventListener('keydown', event => { if (event.key === 'Escape' && !els.versionModal.hidden) closeVersionControl(); });
+      $('#seat-picker-close').addEventListener('click', () => closeSeatPicker());
+      els.seatPickerSearch.addEventListener('input', renderSeatPickerOptions);
+      document.addEventListener('pointerdown', event => {
+        if (els.seatPicker.hidden || els.seatPicker.contains(event.target) || event.target.closest?.('[data-seat-guest]')) return;
+        closeSeatPicker(false);
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        if (!els.versionModal.hidden) closeVersionControl();
+        else if (!els.seatPicker.hidden) closeSeatPicker();
+      });
+      window.addEventListener('resize', () => {
+        if (!els.seatPicker.hidden && activeSeat?.returnButton?.isConnected) positionSeatPicker(activeSeat.returnButton);
+      });
+      window.addEventListener('scroll', () => {
+        if (!els.seatPicker.hidden && activeSeat?.returnButton?.isConnected) positionSeatPicker(activeSeat.returnButton);
+      }, true);
       els.versionSaveForm.addEventListener('submit', event => {
         event.preventDefault();
         saveVersion(els.versionName.value);
