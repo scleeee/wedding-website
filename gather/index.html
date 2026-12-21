@@ -499,7 +499,7 @@
         return `<div class="table-unit ${table.orientation}" data-table="${table.code}" role="group" aria-label="Table ${table.code}, ${occupants.length} of ${table.capacity} seats occupied">
           <span class="table-name">${table.code}</span>
           ${resetControl}
-          <div class="table-layout" style="grid-template-columns:${columns};grid-template-rows:${rows}">${tableBody}${allSeats}<span class="table-capacity">${occupants.length} / ${table.capacity}</span></div>
+          <div class="table-layout" style="grid-template-columns:${columns};grid-template-rows:${rows}">${tableBody}${allSeats}<span class="table-capacity">${occupants.length}/${table.capacity}</span></div>
         </div>`;
       }
       function renderTables() {
