@@ -111,6 +111,18 @@
     .vertical .table-layout { width: 60px; height: 145px; grid-template-columns: 11px 1fr 11px; }
     .horizontal .table-layout { width: min(100%, 234px); min-width: 168px; height: 55px; grid-template-rows: 8px 1fr 8px; }
     .table-body { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1px solid #d7c39d; border-radius: 2px; background: linear-gradient(90deg,#e2d1ae,#d6bd8d 48%,#e6d5b2); box-shadow: inset 0 0 0 1px #efdfbd; }
+    .table-groups { min-width: 0; min-height: 0; width: 100%; height: 100%; overflow: hidden; }
+    .vertical .table-groups { display: flex; flex-direction: row; align-items: stretch; gap: 1px; }
+    .vertical .table-group-label { min-width: 0; flex: 1 1 0; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 3px 1px; border-radius: 2px; color: #252a24; background-color: var(--group-color); font-size: 6px; font-weight: 650; line-height: 1.05; text-align: center; writing-mode: vertical-rl; text-orientation: mixed; }
+    .horizontal .table-groups { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 1px 4px; padding: 1px 3px; }
+    .horizontal .table-group-label { max-width: 100%; overflow: hidden; padding: 2px 3px; border-radius: 2px; color: #252a24; background-color: var(--group-color); font-size: 7px; font-weight: 650; line-height: 1; text-overflow: ellipsis; white-space: nowrap; }
+    .table-group-label[data-pattern="1"] { background-image: repeating-linear-gradient(135deg, #ffffffd9 0 2px, transparent 2px 4px); }
+    .table-group-label[data-pattern="2"] { background-image: repeating-linear-gradient(45deg, #ffffffd9 0 2px, transparent 2px 4px); }
+    .table-group-label[data-pattern="3"] { background-image: repeating-linear-gradient(0deg, #ffffffd9 0 2px, transparent 2px 4px); }
+    .table-group-label[data-pattern="4"] { background-image: repeating-linear-gradient(90deg, #ffffffd9 0 2px, transparent 2px 4px); }
+    .table-group-label[data-pattern="5"] { background-image: radial-gradient(#ffffffeb 0 1px, transparent 1.25px); background-size: 4px 4px; }
+    .table-group-label[data-pattern="6"] { background-image: repeating-linear-gradient(45deg, #ffffffd9 0 2px, transparent 2px 5px), repeating-linear-gradient(-45deg, #ffffffd9 0 2px, transparent 2px 5px); }
+    .table-group-label[data-pattern="7"] { background-image: repeating-linear-gradient(0deg, #ffffffd9 0 2px, transparent 2px 5px), repeating-linear-gradient(90deg, #ffffffd9 0 2px, transparent 2px 5px); }
     .vertical .table-body { grid-column: 2; grid-row: 1 / -1; }
     .horizontal .table-body { grid-column: 1 / -1; grid-row: 2; flex-direction: row; }
     .seat { width: 10px; height: 12px; padding: 0; border: 1px solid #aaa99f; border-radius: 2px; background: #e5e4df; box-shadow: 0 1px 1px #0000000d; transition: background .15s, transform .15s; }
@@ -135,6 +147,9 @@
     .save-label { white-space: nowrap; }
     .toast { position: fixed; right: 28px; bottom: 26px; z-index: 10; max-width: min(360px, calc(100vw - 40px)); padding: 11px 15px; transform: translateY(10px); border: 1px solid #d7ddd3; border-radius: 6px; color: #455646; background: #fbfdf8; box-shadow: 0 8px 26px #28372920; opacity: 0; pointer-events: none; font-size: 12px; transition: .2s ease; }
     .toast.show { transform: translateY(0); opacity: 1; }
+    .seat-tooltip { position: fixed; z-index: 30; max-width: min(260px, calc(100vw - 24px)); padding: 7px 9px; border: 1px solid #4b5847; border-radius: 4px; color: #fff; background: #30392f; box-shadow: 0 5px 16px #10140f35; opacity: 0; pointer-events: none; font-size: 11px; line-height: 1.35; transition: opacity .07s ease; }
+    .seat-tooltip.visible { opacity: 1; }
+    .seat-tooltip[hidden] { display: none; }
     .modal-backdrop { position: fixed; inset: 0; z-index: 20; padding: 20px; display: grid; place-items: center; background: rgba(28,31,27,.46); backdrop-filter: blur(3px); }
     .modal-backdrop[hidden] { display: none; }
     .version-dialog { width: min(680px, 100%); max-height: min(760px, calc(100vh - 40px)); overflow: hidden; display: flex; flex-direction: column; border: 1px solid #e7e5de; border-radius: 10px; background: var(--paper); box-shadow: 0 24px 70px #161b1540; }
@@ -270,6 +285,7 @@
       </div>
     </main>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="seat-tooltip" id="seat-tooltip" role="tooltip" aria-hidden="true" hidden></div>
     <div class="modal-backdrop" id="version-modal" hidden>
       <section class="version-dialog" role="dialog" aria-modal="true" aria-labelledby="version-dialog-title" aria-describedby="version-dialog-description">
         <header class="version-dialog-head">
@@ -326,13 +342,15 @@
         groupList: $('#group-list'), groupSearch: $('#group-search'), guestInput: $('#guest-input'), guestTotal: $('#guest-total'), occupancy: $('#occupancy'),
         legend: $('#legend'), status: $('#import-status'), toast: $('#toast'), saveLabel: $('#save-label'), importBox: $('#import-box'),
         versionModal: $('#version-modal'), versionList: $('#version-list'), versionCount: $('#version-count'), versionHistoryCount: $('#version-history-count'),
-        versionParentNote: $('#version-parent-note'), versionName: $('#version-name'), versionSaveForm: $('#version-save-form')
+        versionParentNote: $('#version-parent-note'), versionName: $('#version-name'), versionSaveForm: $('#version-save-form'), tooltip: $('#seat-tooltip')
       };
       let guests = [];
       let selectedAffiliation = null;
       let versions = [];
       let activeVersionId = null;
       let lastVersionTrigger = null;
+      let tooltipTarget = null;
+      let tooltipTimer;
       let toastTimer;
 
       function makeId() {
@@ -472,7 +490,8 @@
       }
       function seatMarkup(table, guest, index, groupStyles) {
         const group = guest ? groupStyles.get(guest.affiliation) : null;
-        const seat = `<button class="seat ${guest ? 'occupied' : ''}" type="button" ${guest ? `style="--seat-color:${group.color}" data-pattern="${group.pattern}" title="${escapeHTML(guest.affiliation)} — click to unseat" aria-label="${escapeHTML(guest.affiliation)} guest at table ${table.code}; click to unseat"` : `title="Empty seat at table ${table.code}" aria-label="Empty seat at table ${table.code}"`} data-seat-table="${table.code}" data-seat-guest="${guest?.id || ''}"></button>`;
+        const tooltipText = guest ? `${guest.affiliation} — click to unseat` : `Empty seat at table ${table.code}`;
+        const seat = `<button class="seat ${guest ? 'occupied' : ''}" type="button" ${guest ? `style="--seat-color:${group.color}" data-pattern="${group.pattern}" aria-label="${escapeHTML(guest.affiliation)} guest at table ${table.code}; click to unseat"` : `aria-label="Empty seat at table ${table.code}"`} data-tooltip="${escapeHTML(tooltipText)}" data-seat-table="${table.code}" data-seat-guest="${guest?.id || ''}"></button>`;
         if (table.orientation === 'vertical') {
           const side = index % 2 === 0 ? 1 : 3;
           const row = Math.floor(index / 2) + 1;
@@ -486,16 +505,22 @@
       function renderTable(table, groupStyles) {
         const occupants = tableOccupants(table.code);
         const allSeats = Array.from({ length: table.capacity }, (_, index) => seatMarkup(table, occupants[index] || null, index, groupStyles)).join('');
+        const groupCounts = new Map();
+        occupants.forEach(guest => groupCounts.set(guest.affiliation, (groupCounts.get(guest.affiliation) || 0) + 1));
+        const rankedGroups = [...groupCounts.entries()].map(([name, count]) => ({ name, count, ...groupStyles.get(name) })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+        const groupLabels = rankedGroups.map((group, index) => `<span class="table-group-label" role="listitem" data-pattern="${group.pattern}" data-tooltip="${escapeHTML(`${group.name}: ${group.count} ${group.count === 1 ? 'guest' : 'guests'} at table ${table.code}; rank ${index + 1}`)}" style="--group-color:${group.color}" aria-label="${escapeHTML(group.name)}, ${group.count} ${group.count === 1 ? 'guest' : 'guests'}, rank ${index + 1}">${escapeHTML(group.name)}</span>`).join('');
+        const tableBody = `<div class="table-body"><div class="table-groups" role="list" aria-label="Groups in table ${table.code}, sorted by descending number of guests">${groupLabels}</div></div>`;
         const columns = table.orientation === 'horizontal' ? `repeat(${Math.ceil(table.capacity / 2)},1fr)` : '11px 1fr 11px';
         const rows = table.orientation === 'vertical' ? `repeat(${table.capacity / 2},1fr)` : '8px 1fr 8px';
         const resetControl = occupants.length ? `<button class="table-reset" type="button" data-reset-table="${table.code}" title="Clear table ${table.code}" aria-label="Clear all guests from table ${table.code}">×</button>` : '';
         return `<div class="table-unit ${table.orientation}" data-table="${table.code}" role="group" aria-label="Table ${table.code}, ${occupants.length} of ${table.capacity} seats occupied">
           <span class="table-name">${table.code}</span>
           ${resetControl}
-          <div class="table-layout" style="grid-template-columns:${columns};grid-template-rows:${rows}"><div class="table-body" aria-hidden="true"></div>${allSeats}<span class="table-capacity">${occupants.length} / ${table.capacity}</span></div>
+          <div class="table-layout" style="grid-template-columns:${columns};grid-template-rows:${rows}">${tableBody}${allSeats}<span class="table-capacity">${occupants.length} / ${table.capacity}</span></div>
         </div>`;
       }
       function renderTables() {
+        hideSeatTooltip();
         const groupStyles = new Map(getGroups().map(group => [group.name, group]));
         const byZone = zone => TABLES.filter(table => table.zone === zone).map(table => renderTable(table, groupStyles)).join('');
         $('#top-tables').innerHTML = byZone('top');
@@ -521,6 +546,53 @@
             if (selectedAffiliation) assignGroup(selectedAffiliation, unit.dataset.table);
           });
         });
+      }
+      function hideSeatTooltip() {
+        clearTimeout(tooltipTimer);
+        tooltipTarget = null;
+        els.tooltip.classList.remove('visible');
+        els.tooltip.hidden = true;
+      }
+      function showSeatTooltip(target) {
+        if (!target?.isConnected || target !== tooltipTarget) return;
+        els.tooltip.textContent = target.dataset.tooltip || '';
+        els.tooltip.hidden = false;
+        const rect = target.getBoundingClientRect();
+        const tooltipWidth = els.tooltip.offsetWidth;
+        const tooltipHeight = els.tooltip.offsetHeight;
+        const left = Math.max(8, Math.min(window.innerWidth - tooltipWidth - 8, rect.left + rect.width / 2 - tooltipWidth / 2));
+        let top = rect.top - tooltipHeight - 7;
+        if (top < 8) top = rect.bottom + 7;
+        top = Math.max(8, Math.min(window.innerHeight - tooltipHeight - 8, top));
+        els.tooltip.style.left = `${left}px`;
+        els.tooltip.style.top = `${top}px`;
+        requestAnimationFrame(() => { if (target === tooltipTarget) els.tooltip.classList.add('visible'); });
+      }
+      function startSeatTooltip(target, delay = 70) {
+        clearTimeout(tooltipTimer);
+        tooltipTarget = target;
+        tooltipTimer = setTimeout(() => showSeatTooltip(target), delay);
+      }
+      function installSeatTooltips() {
+        const room = $('#room-map');
+        room.addEventListener('pointerover', event => {
+          if (event.pointerType === 'touch') return;
+          const target = event.target.closest?.('[data-tooltip]');
+          if (target && !target.contains(event.relatedTarget)) startSeatTooltip(target, 70);
+        });
+        room.addEventListener('pointerout', event => {
+          const target = event.target.closest?.('[data-tooltip]');
+          if (target && !target.contains(event.relatedTarget)) hideSeatTooltip();
+        });
+        room.addEventListener('focusin', event => {
+          const target = event.target.closest?.('[data-tooltip]');
+          if (target) startSeatTooltip(target, 40);
+        });
+        room.addEventListener('focusout', event => {
+          if (event.target.closest?.('[data-tooltip]')) hideSeatTooltip();
+        });
+        window.addEventListener('scroll', hideSeatTooltip, true);
+        window.addEventListener('resize', hideSeatTooltip);
       }
       function renderSummary() {
         const capacity = TABLES.reduce((sum, table) => sum + table.capacity, 0);
@@ -672,6 +744,7 @@
         event.preventDefault();
         saveVersion(els.versionName.value);
       });
+      installSeatTooltips();
       els.groupSearch.addEventListener('input', renderGroups);
       $('#sample-btn').addEventListener('click', loadSample);
       $('#print-btn').addEventListener('click', () => window.print());
