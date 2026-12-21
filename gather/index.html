@@ -109,13 +109,14 @@
     .table-layout { display: grid; align-items: stretch; gap: 2px; padding: 3px; border: 1px dashed transparent; border-radius: 5px; transition: border-color .15s; }
     .table-unit:hover .table-layout { border-color: #e5e4dc; }
     .vertical .table-layout { width: 60px; height: 145px; grid-template-columns: 11px 1fr 11px; }
-    .horizontal .table-layout { width: min(100%, 234px); min-width: 168px; height: 55px; grid-template-rows: 8px 1fr 8px; }
+    .horizontal .table-layout { width: min(100%, 234px); min-width: 168px; height: 68px; grid-template-rows: 11px 1fr 11px; }
     .table-body { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 1px solid #d7c39d; border-radius: 2px; background: linear-gradient(90deg,#e2d1ae,#d6bd8d 48%,#e6d5b2); box-shadow: inset 0 0 0 1px #efdfbd; }
     .table-groups { min-width: 0; min-height: 0; width: 100%; height: 100%; overflow: hidden; }
     .vertical .table-groups { display: flex; flex-direction: row; align-items: stretch; gap: 1px; }
-    .vertical .table-group-label { min-width: 0; flex: 1 1 0; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 3px 1px; border-radius: 2px; color: #252a24; background-color: var(--group-color); font-size: 6px; font-weight: 650; line-height: 1.05; text-align: center; writing-mode: vertical-rl; text-orientation: mixed; }
+    .vertical .table-group-label { min-width: 0; flex: 1 1 0; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 3px 1px; border-radius: 2px; color: #252a24; background-color: var(--group-color); font-size: 6px; font-weight: 650; line-height: 1.05; text-align: center; white-space: nowrap; writing-mode: vertical-rl; text-orientation: mixed; }
     .horizontal .table-groups { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 1px 4px; padding: 1px 3px; }
-    .horizontal .table-group-label { max-width: 100%; overflow: hidden; padding: 2px 3px; border-radius: 2px; color: #252a24; background-color: var(--group-color); font-size: 7px; font-weight: 650; line-height: 1; text-overflow: ellipsis; white-space: nowrap; }
+    .horizontal .table-group-label { min-width: 0; max-width: 100%; overflow: hidden; padding: 2px 3px; border-radius: 2px; color: #252a24; background-color: var(--group-color); font-size: 7px; font-weight: 650; line-height: 1; text-overflow: ellipsis; white-space: nowrap; }
+    .table-group-count { margin-inline-start: 2px; font-size: 5px; font-weight: 800; }
     .table-group-label[data-pattern="1"] { background-image: repeating-linear-gradient(135deg, #ffffffd9 0 2px, transparent 2px 4px); }
     .table-group-label[data-pattern="2"] { background-image: repeating-linear-gradient(45deg, #ffffffd9 0 2px, transparent 2px 4px); }
     .table-group-label[data-pattern="3"] { background-image: repeating-linear-gradient(0deg, #ffffffd9 0 2px, transparent 2px 4px); }
@@ -508,10 +509,10 @@
         const groupCounts = new Map();
         occupants.forEach(guest => groupCounts.set(guest.affiliation, (groupCounts.get(guest.affiliation) || 0) + 1));
         const rankedGroups = [...groupCounts.entries()].map(([name, count]) => ({ name, count, ...groupStyles.get(name) })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-        const groupLabels = rankedGroups.map((group, index) => `<span class="table-group-label" role="listitem" data-pattern="${group.pattern}" data-tooltip="${escapeHTML(`${group.name}: ${group.count} ${group.count === 1 ? 'guest' : 'guests'} at table ${table.code}; rank ${index + 1}`)}" style="--group-color:${group.color}" aria-label="${escapeHTML(group.name)}, ${group.count} ${group.count === 1 ? 'guest' : 'guests'}, rank ${index + 1}">${escapeHTML(group.name)}</span>`).join('');
+        const groupLabels = rankedGroups.map((group, index) => `<span class="table-group-label" role="listitem" data-pattern="${group.pattern}" data-tooltip="${escapeHTML(`${group.name}: ${group.count} ${group.count === 1 ? 'guest' : 'guests'} at table ${table.code}; rank ${index + 1}`)}" style="--group-color:${group.color}" aria-label="${escapeHTML(group.name)}, ${group.count} ${group.count === 1 ? 'guest' : 'guests'}, rank ${index + 1}">${escapeHTML(group.name)}<span class="table-group-count">${group.count}</span></span>`).join('');
         const tableBody = `<div class="table-body"><div class="table-groups" role="list" aria-label="Groups in table ${table.code}, sorted by descending number of guests">${groupLabels}</div></div>`;
         const columns = table.orientation === 'horizontal' ? `repeat(${Math.ceil(table.capacity / 2)},1fr)` : '11px 1fr 11px';
-        const rows = table.orientation === 'vertical' ? `repeat(${table.capacity / 2},1fr)` : '8px 1fr 8px';
+        const rows = table.orientation === 'vertical' ? `repeat(${table.capacity / 2},1fr)` : '11px 1fr 11px';
         const resetControl = occupants.length ? `<button class="table-reset" type="button" data-reset-table="${table.code}" title="Clear table ${table.code}" aria-label="Clear all guests from table ${table.code}">×</button>` : '';
         return `<div class="table-unit ${table.orientation}" data-table="${table.code}" role="group" aria-label="Table ${table.code}, ${occupants.length} of ${table.capacity} seats occupied">
           <span class="table-name">${table.code}</span>
