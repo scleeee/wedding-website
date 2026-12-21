@@ -115,8 +115,7 @@
     .seat.occupied { border-color: #34382f; background-color: var(--seat-color); }
     .seat:hover { transform: scale(1.25); z-index: 1; }
     .horizontal .seat { width: 16px; height: 13px; }
-    .table-capacity { position: absolute; bottom: 3px; left: 50%; z-index: 1; transform: translateX(-50%); color: #55594f; background: #eadcbd; padding: 2px 4px; border-radius: 2px; font-size: 8px; font-weight: 700; white-space: nowrap; }
-    .horizontal .table-capacity { bottom: auto; left: 50%; }
+    .table-capacity { position: absolute; top: 4px; right: calc(50% + 13px); z-index: 3; color: #55594f; background: #eadcbd; padding: 3px 5px; border-radius: 3px; font-size: 9px; font-weight: 700; line-height: 1; white-space: nowrap; pointer-events: none; }
     .map-note { display: flex; align-items: center; justify-content: center; gap: 10px; color: #92938b; font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase; }
     .map-note::before, .map-note::after { width: min(80px,13%); height: 1px; background: #e2e0d8; content: ""; }
     .canvas-foot { min-height: 44px; padding: 12px 2px 0; display: flex; justify-content: space-between; gap: 14px; color: #74786f; font-size: 11px; }
