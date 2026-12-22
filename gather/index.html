@@ -111,6 +111,10 @@
     .horizontal .table-groups { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 1px 4px; padding: 1px 3px; }
     .horizontal .table-group-label { min-width: 0; max-width: 100%; overflow: hidden; padding: 3px 4px; border-radius: 2px; color: #252a24; background-color: var(--group-color); font-size: 9px; font-weight: 650; line-height: 1.05; text-overflow: ellipsis; white-space: nowrap; }
     .vertical .table-body { grid-column: 2; grid-row: 1 / -1; }
+    .table-unit[data-table="F"] .table-body, .table-unit[data-table="G"] .table-body { grid-column: 2; grid-row: 2 / -1; }
+    .table-unit[data-table="F"] .table-name, .table-unit[data-table="G"] .table-name { left: 2px; transform: none; }
+    .table-unit[data-table="F"] .table-capacity, .table-unit[data-table="G"] .table-capacity { right: auto; left: calc(50% + 12px); }
+    .seat.end-seat-south { width: 16px; height: 13px; border-top-width: 3px; }
     .horizontal .table-body { grid-column: 1 / -1; grid-row: 2; flex-direction: row; }
     .seat { width: 12px; height: 15px; padding: 0; border: 1px solid #8f9086; border-radius: 3px; background: #e5e4df; box-shadow: 0 1px 1px #0000000d; transition: background .15s, transform .15s; }
     .seat.occupied { border-color: #34382f; background-color: var(--seat-color); }
@@ -410,7 +414,9 @@
       const LEGACY_VERSION_STORAGE_KEY = 'gather-wedding-seating-versions-v1';
       const PALETTE = ['#afc4a0', '#e9b18c', '#b5a6d5', '#e6a0a0', '#8ec2bd', '#e2c56f', '#c69ab3', '#9cb5d2', '#c5cb8e', '#e29b7b', '#a4cda8', '#e6a7c5', '#aabbe3', '#d9b46e', '#91c6dc', '#c3a1d7', '#d6a88b', '#9bcbbb', '#d5a9c8', '#b9cfa0', '#f0c1a1', '#a2bdce', '#e2a1a1', '#b1c4e4', '#d7c398', '#9dc7ba', '#d7b8de', '#d7a6ab', '#b9d39a', '#e0b48f', '#a9c9c8'];
       const DEFAULT_TABLES = [
-        ...'ABCDEFG'.split('').map(code => ({ code, capacity: 16, orientation: 'vertical', zone: 'top' })),
+        ...'ABCDE'.split('').map(code => ({ code, capacity: 16, orientation: 'vertical', zone: 'top' })),
+        { code: 'F', capacity: 17, orientation: 'vertical', zone: 'top', endSeatSide: 'top' },
+        { code: 'G', capacity: 17, orientation: 'vertical', zone: 'top', endSeatSide: 'top' },
         { code: 'H', capacity: 24, orientation: 'horizontal', zone: 'left' },
         { code: 'I', capacity: 17, orientation: 'horizontal', zone: 'left', endSeatSide: 'right' },
         { code: 'J', capacity: 17, orientation: 'horizontal', zone: 'left', endSeatSide: 'right' },
@@ -465,10 +471,16 @@
         const expected = new Set(DEFAULT_TABLES.map(table => table.code));
         if (candidate.some(table => !table || !expected.has(table.code) || !Number.isInteger(Number(table.capacity)) || Number(table.capacity) < 1 || !['vertical', 'horizontal'].includes(table.orientation) || typeof table.zone !== 'string')) return cloneTables(DEFAULT_TABLES);
         if (new Set(candidate.map(table => table.code)).size !== expected.size) return cloneTables(DEFAULT_TABLES);
-        return candidate.map(table => ({
-          code: String(table.code), capacity: Number(table.capacity), orientation: table.orientation, zone: String(table.zone),
-          endSeatSide: DEFAULT_TABLES.find(item => item.code === table.code)?.endSeatSide || null
-        }));
+        return candidate.map(table => {
+          const defaultTable = DEFAULT_TABLES.find(item => item.code === table.code);
+          return {
+            code: String(table.code),
+            capacity: defaultTable?.endSeatSide === 'top' ? Math.max(Number(table.capacity), defaultTable.capacity) : Number(table.capacity),
+            orientation: table.orientation,
+            zone: String(table.zone),
+            endSeatSide: defaultTable?.endSeatSide || null
+          };
+        });
       }
       function normalizeGuestSeats(source, tables = TABLES) {
         const tableByCode = new Map(tables.map(table => [table.code, table]));
@@ -501,8 +513,15 @@
       function seatPosition(table, index) {
         const seatNumber = index + 1;
         if (table.orientation === 'vertical') {
+          if (table.endSeatSide === 'top' && table.capacity % 2 === 1) {
+            const half = Math.floor(table.capacity / 2);
+            if (index === table.capacity - 1) return { id: table.code + seatNumber, column: 2, row: 1, facing: 'south' };
+            return index < half
+              ? { id: table.code + seatNumber, column: 1, row: index + 2 }
+              : { id: table.code + seatNumber, column: 3, row: index - half + 2 };
+          }
           const half = Math.ceil(table.capacity / 2);
-          return { id: `${table.code}${seatNumber}`, column: index < half ? 1 : 3, row: index < half ? index + 1 : index - half + 1 };
+          return { id: table.code + seatNumber, column: index < half ? 1 : 3, row: index < half ? index + 1 : index - half + 1 };
         }
         if (table.capacity % 2 === 1 && table.endSeatSide) {
           const half = Math.floor(table.capacity / 2);
@@ -656,7 +675,8 @@
         const position = seatPosition(table, index);
         const tooltipText = guest ? `${position.id} · ${guest.name} - ${guest.affiliation}` : `Empty seat ${position.id}`;
         const label = guest ? `${position.id}: ${guest.name} - ${guest.affiliation}` : `Empty seat ${position.id}`;
-        const seat = `<button class="seat ${guest ? 'occupied' : ''}" type="button" ${guest ? `style="--seat-color:${group?.color || '#afc4a0'}"` : ''} aria-label="${escapeHTML(label)}" data-tooltip="${escapeHTML(tooltipText)}" data-seat-table="${table.code}" data-seat-index="${index}" data-seat-guest="${guest?.id || ''}"></button>`;
+        const facingLabel = position.facing === 'south' ? ', facing south' : '';
+        const seat = `<button class="seat ${guest ? 'occupied' : ''}${position.facing === 'south' ? ' end-seat-south' : ''}" type="button" ${guest ? `style="--seat-color:${group?.color || '#afc4a0'}"` : ''} aria-label="${escapeHTML(label + facingLabel)}" data-tooltip="${escapeHTML(tooltipText)}" data-seat-table="${table.code}" data-seat-index="${index}" data-seat-guest="${guest?.id || ''}"></button>`;
         return `<span style="grid-column:${position.column};grid-row:${position.row};display:grid;place-items:center">${seat}</span>`;
       }
       function renderTable(table, groupStyles) {
@@ -672,7 +692,7 @@
         if (table.orientation === 'horizontal' && table.capacity % 2 === 1 && table.endSeatSide === 'left') tableBodyPlacement = 'grid-column:2/-1;grid-row:2';
         const tableBody = `<div class="table-body" ${tableBodyPlacement ? `style="${tableBodyPlacement}"` : ''}><div class="table-groups" role="list" aria-label="Groups in table ${table.code}, sorted by descending number of guests">${groupLabels}</div></div>`;
         const columns = table.orientation === 'horizontal' ? `repeat(${Math.ceil(table.capacity / 2)},1fr)` : '14px 1fr 14px';
-        const rows = table.orientation === 'vertical' ? `repeat(${table.capacity / 2},1fr)` : '13px 1fr 13px';
+        const rows = table.orientation === 'vertical' ? `repeat(${Math.ceil(table.capacity / 2)},1fr)` : '13px 1fr 13px';
         const resetControl = occupants.length ? `<button class="table-reset" type="button" data-reset-table="${table.code}" title="Clear table ${table.code}" aria-label="Clear all guests from table ${table.code}">×</button>` : '';
         return `<div class="table-unit ${table.orientation}" data-table="${table.code}" role="group" tabindex="0" aria-haspopup="dialog" aria-label="Table ${table.code}, ${occupants.length} of ${table.capacity} seats occupied. Click to arrange guests by seat position.">
           <span class="table-name">${table.code}</span>
@@ -732,7 +752,7 @@
           map.style.gridTemplateColumns = `repeat(${topCount}, minmax(52px, 1fr))`;
           map.style.gridTemplateRows = 'minmax(58px, auto) 88px minmax(58px, auto)';
         }
-        const corePosition = table.orientation === 'vertical' ? 'grid-column:2;grid-row:1/-1' :
+        const corePosition = table.orientation === 'vertical' ? (table.endSeatSide === 'top' ? 'grid-column:2;grid-row:2/-1' : 'grid-column:2;grid-row:1/-1') :
           table.endSeatSide === 'right' ? 'grid-column:1/-2;grid-row:2' :
           table.endSeatSide === 'left' ? 'grid-column:2/-1;grid-row:2' : 'grid-column:1/-1;grid-row:2';
         const slots = Array.from({ length: table.capacity }, (_, index) => {
@@ -744,7 +764,7 @@
             ${guest ? `<span class="seat-editor-guest-name">${escapeHTML(guest.name)}</span><span class="seat-editor-affiliation">${escapeHTML(guest.affiliation)}</span>` : '<span class="seat-editor-empty">Drop guest</span>'}
           </button>`;
         }).join('');
-        const positionNote = table.endSeatSide ? `Seat ${table.capacity} is at the ${table.endSeatSide} end.` : 'Seat numbers follow the physical positions around this table.';
+        const positionNote = table.endSeatSide === 'top' ? `Seat ${table.capacity} is at the top end, facing south.` : table.endSeatSide ? `Seat ${table.capacity} is at the ${table.endSeatSide} end.` : 'Seat numbers follow the physical positions around this table.';
         map.innerHTML = `<div class="seat-editor-table-core" style="${corePosition}"><strong>Table ${table.code}</strong><span>${occupants.length} of ${table.capacity} seats assigned</span><span>${positionNote}</span></div>${slots}`;
         els.tableEditorTitle.textContent = `Arrange table ${table.code}`;
         els.tableEditorCount.textContent = `${occupants.length} / ${table.capacity} seated`;
