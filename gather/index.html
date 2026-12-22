@@ -992,15 +992,39 @@
         render();
         showToast(`Cleared table ${tableCode}; ${count} ${count === 1 ? 'guest is' : 'guests are'} back in their groups.`);
       }
+      function retainExactGuestSeats(rows, currentGuests = guests) {
+        const keyFor = guest => JSON.stringify([guest.name, guest.affiliation]);
+        const existingByRow = new Map();
+        for (const guest of currentGuests) {
+          const key = keyFor(guest);
+          if (!existingByRow.has(key)) existingByRow.set(key, []);
+          existingByRow.get(key).push(guest);
+        }
+        let exactMatches = 0;
+        let seatedMatches = 0;
+        const retainedRows = rows.map(row => {
+          const matches = existingByRow.get(keyFor(row));
+          const previous = matches?.shift();
+          if (!previous) return { ...row, table: null, seatIndex: null };
+          exactMatches++;
+          if (previous.table) seatedMatches++;
+          return { ...row, id: previous.id || row.id, table: previous.table || null, seatIndex: previous.table ? (previous.seatIndex ?? null) : null };
+        });
+        return { rows: normalizeGuestSeats(retainedRows), exactMatches, seatedMatches };
+      }
       function updateGuestList() {
         const result = parseGuestList(els.guestInput.value);
         if (result.error) { els.status.textContent = result.error; els.status.style.color = '#a35d4f'; return; }
-        guests = result.rows;
+        const preserved = retainExactGuestSeats(result.rows);
+        guests = preserved.rows;
         selectedAffiliation = null;
         els.status.style.color = 'var(--green-dark)';
-        els.status.textContent = `Added ${result.rows.length} guests across ${new Set(result.rows.map(guest => guest.affiliation)).size} groups.`;
+        const groupCount = new Set(guests.map(guest => guest.affiliation)).size;
+        els.status.textContent = `${guests.length} guests across ${groupCount} groups. ${preserved.exactMatches} exact row matches; ${preserved.seatedMatches} seat placements retained.`;
         render();
-        showToast('Guest list updated. Drag a group onto a table to begin.');
+        showToast(preserved.seatedMatches
+          ? `Guest list updated. Kept ${preserved.seatedMatches} existing seat placements for exact name and affiliation matches.`
+          : 'Guest list updated. No exact matching seated rows were found.');
       }
       function rowsToText(rows) { return rows.map(([name, affiliation]) => `${name}, ${affiliation}`).join('\n'); }
       function loadSample() {
