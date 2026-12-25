@@ -250,26 +250,26 @@
       .seat-editor-person-list { max-height: 220px; }
     }
     @media print {
-      @page { margin: 12mm; }
+      @page { size: landscape; margin: 9mm; }
       body { background: white; }
       .topbar, .heading, .sidebar, .canvas-toolbar, .canvas-foot { display: none !important; }
       .modal-backdrop, .seat-picker, .seat-tooltip, .toast { display: none !important; }
       main { max-width: none; padding: 0; }
       .workspace { display: block; }
       .canvas-panel { position: static; border: 0; box-shadow: none; padding: 0; }
-      .room-shell { min-height: 0; height: 88vh; }
-      .room { padding: 5vh 4vw; }
+      .room-shell { min-height: 0; height: 174mm; break-inside: avoid; }
+      .room { padding: 7mm 8mm; gap: 6mm; }
       .print-assignments { display: block !important; break-before: page; color: #252825; font-family: Arial, sans-serif; }
       .print-assignments h1 { margin: 0 0 5px; font: 700 20px/1.2 Arial, sans-serif; letter-spacing: 0; }
-      .print-assignment-summary { margin: 0 0 14px; color: #555a52; font-size: 10px; }
-      .print-assignment-roster { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 9px; }
-      .print-assignment-roster th { padding: 6px 7px; border: 1px solid #aeb2aa; color: #fff; background: #526b57 !important; font-size: 9px; text-align: left; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-      .print-assignment-roster td { padding: 5px 7px; border: 1px solid #d4d6cf; vertical-align: top; overflow-wrap: anywhere; }
+      .print-assignment-summary { margin: 0 0 9px; color: #555a52; font-size: 9px; }
+      .print-assignment-roster { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8px; }
+      .print-assignment-roster th { padding: 4px 5px; border: 1px solid #aeb2aa; color: #fff; background: #526b57 !important; font-size: 8px; text-align: left; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .print-assignment-roster td { padding: 3px 5px; border: 1px solid #d4d6cf; vertical-align: top; overflow-wrap: anywhere; }
       .print-assignment-roster tbody tr:nth-child(even) { background: #f4f5f1 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-      .print-assignment-roster th:nth-child(1) { width: 11%; }
-      .print-assignment-roster th:nth-child(2) { width: 13%; }
-      .print-assignment-roster th:nth-child(3) { width: 40%; }
-      .print-assignment-roster th:nth-child(4) { width: 36%; }
+      .print-assignment-roster th:nth-child(1), .print-assignment-roster th:nth-child(5) { width: 6%; }
+      .print-assignment-roster th:nth-child(2), .print-assignment-roster th:nth-child(6) { width: 7%; }
+      .print-assignment-roster th:nth-child(3), .print-assignment-roster th:nth-child(7) { width: 18%; }
+      .print-assignment-roster th:nth-child(4), .print-assignment-roster th:nth-child(8) { width: 19%; }
       .print-assignment-roster thead { display: table-header-group; }
       .print-assignment-roster tr { break-inside: avoid; }
     }
@@ -1016,13 +1016,18 @@
         const seated = rows.filter(guest => guest.table).length;
         const unseated = rows.length - seated;
         const timestamp = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date());
-        const body = rows.map(guest => {
+        const assignmentCells = guest => {
+          if (!guest) return '<td></td><td></td><td></td><td></td>';
           const table = guest.table ? TABLES.find(item => item.code === guest.table) : null;
           const seat = table && Number.isInteger(guest.seatIndex) ? seatPosition(table, guest.seatIndex).id : 'Unseated';
-          return `<tr><td>${escapeHTML(guest.table || '—')}</td><td>${escapeHTML(seat)}</td><td>${escapeHTML(guest.name)}</td><td>${escapeHTML(guest.affiliation)}</td></tr>`;
-        }).join('');
+          return `<td>${escapeHTML(guest.table || '—')}</td><td>${escapeHTML(seat)}</td><td>${escapeHTML(guest.name)}</td><td>${escapeHTML(guest.affiliation)}</td>`;
+        };
+        const half = Math.ceil(rows.length / 2);
+        const body = Array.from({ length: half }, (_, index) =>
+          `<tr>${assignmentCells(rows[index])}${assignmentCells(rows[index + half])}</tr>`
+        ).join('');
         els.printAssignments.innerHTML = `<h1>Seat assignments</h1><p class="print-assignment-summary">${seated} seated · ${unseated} unseated · ${rows.length} guests · Printed ${escapeHTML(timestamp)}</p>
-          <table class="print-assignment-roster"><thead><tr><th>Table</th><th>Seat</th><th>Guest</th><th>Affiliation</th></tr></thead><tbody>${body || '<tr><td colspan="4">No guests are loaded.</td></tr>'}</tbody></table>`;
+          <table class="print-assignment-roster"><thead><tr><th>Table</th><th>Seat</th><th>Guest</th><th>Affiliation</th><th>Table</th><th>Seat</th><th>Guest</th><th>Affiliation</th></tr></thead><tbody>${body || '<tr><td colspan="8">No guests are loaded.</td></tr>'}</tbody></table>`;
       }
       function render() { renderGroups(); renderTables(); renderSummary(); if (activeTableEditorCode) renderTableEditor(); save(); }
       function showToast(message) {
