@@ -259,6 +259,12 @@
       .canvas-panel { position: static; border: 0; box-shadow: none; padding: 0; }
       .room-shell { min-height: 0; height: 174mm; break-inside: avoid; }
       .room { padding: 7mm 8mm; gap: 6mm; }
+      .top-tables { gap: 8px; }
+      .vertical .table-layout { width: 118px; grid-template-columns: 24px 1fr 24px !important; }
+      .lower-layout { grid-template-columns: minmax(155px,1fr) 120px 120px minmax(155px,1fr); gap: 12px; }
+      .seat { display: grid; place-items: center; overflow: visible; color: #252825; font: 700 6px/1 Arial, sans-serif; white-space: nowrap; }
+      .vertical .seat, .horizontal .seat { width: 20px; height: 16px; }
+      .seat::after { content: attr(data-seat-id); }
       .print-assignments { display: block !important; break-before: page; color: #252825; font-family: Arial, sans-serif; }
       .print-assignments h1 { margin: 0 0 5px; font: 700 20px/1.2 Arial, sans-serif; letter-spacing: 0; }
       .print-assignment-summary { margin: 0 0 9px; color: #555a52; font-size: 9px; }
@@ -679,7 +685,7 @@
         const tooltipText = guest ? `${position.id} · ${guest.name} - ${guest.affiliation}` : `Empty seat ${position.id}`;
         const label = guest ? `${position.id}: ${guest.name} - ${guest.affiliation}` : `Empty seat ${position.id}`;
         const facingLabel = position.facing === 'south' ? ', facing south' : '';
-        const seat = `<button class="seat ${guest ? 'occupied' : ''}${position.facing === 'south' ? ' end-seat-south' : ''}" type="button" ${guest ? `style="--seat-color:${group?.color || '#afc4a0'}"` : ''} aria-label="${escapeHTML(label + facingLabel)}" data-tooltip="${escapeHTML(tooltipText)}" data-seat-table="${table.code}" data-seat-index="${index}" data-seat-guest="${guest?.id || ''}"></button>`;
+        const seat = `<button class="seat ${guest ? 'occupied' : ''}${position.facing === 'south' ? ' end-seat-south' : ''}" type="button" ${guest ? `style="--seat-color:${group?.color || '#afc4a0'}"` : ''} aria-label="${escapeHTML(label + facingLabel)}" data-tooltip="${escapeHTML(tooltipText)}" data-seat-id="${position.id}" data-seat-table="${table.code}" data-seat-index="${index}" data-seat-guest="${guest?.id || ''}"></button>`;
         return `<span style="grid-column:${position.column};grid-row:${position.row};display:grid;place-items:center">${seat}</span>`;
       }
       function renderTable(table, groupStyles) {
