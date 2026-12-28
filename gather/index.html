@@ -297,6 +297,7 @@
         <div class="header-actions">
           <button class="btn" id="import-json-open" type="button">Import JSON</button>
           <button class="btn primary" id="export-json-open" type="button">Export JSON</button>
+          <button class="btn" id="export-csv-btn" type="button">Export CSV</button>
           <input class="sr-only" id="plan-json-file" type="file" accept=".json,application/json" tabindex="-1">
           <button class="btn" id="reset-btn" type="button">Reset seats</button>
           <button class="btn primary" id="print-btn" type="button">Print plan</button>
@@ -1168,6 +1169,40 @@
         els.versionComment.value = '';
         showToast(`Exported “${cleanName}” with ${guests.length} guests and the seating plan.`);
       }
+      function csvEscape(value) {
+        const text = String(value ?? '');
+        return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+      }
+      function exportSeatAssignmentsCsv() {
+        const tableOrder = new Map(TABLES.map((table, index) => [table.code, index]));
+        const orderedGuests = [...guests].sort((a, b) => {
+          if (a.table && b.table) {
+            return (tableOrder.get(a.table) ?? Number.MAX_SAFE_INTEGER) - (tableOrder.get(b.table) ?? Number.MAX_SAFE_INTEGER) ||
+              (a.seatIndex ?? Number.MAX_SAFE_INTEGER) - (b.seatIndex ?? Number.MAX_SAFE_INTEGER);
+          }
+          if (a.table) return -1;
+          if (b.table) return 1;
+          return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+        });
+        const rows = orderedGuests.map(guest => {
+          const table = guest.table ? TABLES.find(item => item.code === guest.table) : null;
+          const seat = table && Number.isInteger(guest.seatIndex) && guest.seatIndex >= 0 && guest.seatIndex < table.capacity
+            ? seatPosition(table, guest.seatIndex).id
+            : '';
+          return [csvEscape(guest.name), csvEscape(seat)].join(',');
+        });
+        const csv = '\uFEFF' + ['Name,Seat number', ...rows].join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'gather-seat-assignments-' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Exported ' + guests.length + ' names and seat assignments to CSV.');
+      }
       async function importPlan(file) {
         if (!file) return;
         try {
@@ -1210,6 +1245,7 @@
 
       $('#load-btn').addEventListener('click', updateGuestList);
       $('#export-json-open').addEventListener('click', event => openVersionControl(event.currentTarget));
+      $('#export-csv-btn').addEventListener('click', exportSeatAssignmentsCsv);
       $('#import-json-open').addEventListener('click', () => els.jsonFile.click());
       els.jsonFile.addEventListener('change', event => importPlan(event.currentTarget.files?.[0]));
       $('#table-editor-close').addEventListener('click', () => closeTableEditor());
